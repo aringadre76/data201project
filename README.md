@@ -1,84 +1,67 @@
-# DATA 201 Group Project
+# DATA 201 Group 5: EPA PM2.5 Air Quality
 
-## U.S. Domestic Flight Reliability Analysis
+## Project scope
 
-This project analyzes delays, cancellations, diversions, and operational patterns in U.S. domestic flights using the U.S. Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance dataset.
+We use U.S. EPA Air Quality System (AQS) data for fine particulate matter (PM2.5, parameter code 88101). Daily observations cover January 1 through December 31, 2024. Annual monitor summaries cover 2019 through 2024. Both are linked to EPA site and monitor metadata.
 
-## Dataset
+The project treats this as one AQS data source with two fact tables at different time grains. Daily and annual fact records are analyzed separately. Do not join the two fact tables directly on monitor alone, because that multiplies rows and mixes observation and summary grains.
 
-- **Source:** [BTS Reporting Carrier On-Time Performance](https://transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ)
-- **Period:** January 1-31, 2026
-- **Downloaded subset:** 544,003 flight records with 36 selected fields
-- **Sample:** [1,000 flight records](data/samples/flights_sample_1000.csv) for development, not full-month findings
-- **Fields:** [Data Dictionary](docs/Data_Dictionary.md)
-- **Shared data:** The repository already includes the source ZIP, cleaned ZIP, and normalized CSV bundles. New local downloads and processed outputs remain ignored under `data/raw/` and `data/processed/`; existing tracked files remain shared. Keep credentials and local database files out of Git.
+Official download page: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 
-## MySQL Setup
+## Dataset profile
 
-Use MySQL 8 and the `FlightReliabilityDB` database. MySQL Workbench is an optional client; it does not replace the database server.
+Counts below are from the selected PM2.5 rows and the site/monitor metadata needed to join them.
 
-### Build from source records
+| Table | Period | Rows | Attributes |
+|---|---|---:|---:|
+| `site` | Current EPA metadata snapshot | 1,181 | 26 |
+| `monitor` | Current EPA metadata snapshot | 2,445 | 15 |
+| `daily_observation` | 2024 | 740,924 | 15 |
+| `annual_monitor_summary` | 2019–2024 | 108,962 | 38 |
+| **Total** | | **853,512** | |
 
-1. Run [01_create_rawflight.sql](data/samples/01_create_rawflight.sql) to create the database and the 36-column `RawFlight` staging table.
-2. Extract the [source ZIP](data/raw/T_ONTIME_REPORTING_20261002_193237.zip). Import `T_ONTIME_REPORTING.csv` into `RawFlight`, mapping the header names to the existing columns. `Term.csv` and `Documentation.csv` contain metadata, not flight records. Use the [sample CSV](data/samples/flights_sample_1000.csv) only for a small development database.
-3. Run [02_data_quality_checks.sql](data/samples/02_data_quality_checks.sql) to inspect the import.
-4. Run [03_clean_flight_data.sql](data/processed/03_clean_flight_data.sql) to populate the typed `CleanFlight` staging table.
-5. Run [04_create_normalized_schema.sql](data/normalized/04_create_normalized_schema.sql) to create and populate `Airline`, `Airport`, `CalendarDate`, `Route`, and `Flight` from `CleanFlight`. The script also reports table counts and joined sample records.
+The EPA source files contain 20,994 site records and 370,090 monitor records across all parameters. The normalized tables retain only sites and PM2.5 monitors referenced by the selected fact records. The source annual files contain 15,374 (2019), 17,072 (2020), 16,975 (2021), 17,881 (2022), 26,562 (2023), and 15,098 (2024) PM2.5 summary records.
 
-These setup scripts drop and recreate their target tables. Run them when building a development database, not before every analysis query. If the normalized tables are already loaded, go directly to the analysis scripts below.
+All four tables exceed 10 attributes and contain at least hundreds of rows. The 2024 daily observations and all six annual extracts had unique candidate source-record keys in the profile. Every selected fact record joined to the downloaded site and monitor metadata. See `data/normalized/generated/validation_report.json` after running the preparation script.
 
-### Expected full-month counts
+## Relational model
 
-| Table | Rows |
-|---|---:|
-| Airline | 13 |
-| Airport | 342 |
-| CalendarDate | 31 |
-| Route | 5,812 |
-| Flight | 544,003 |
+- `site`: location, setting, coordinates, agency, and locality details. Natural key: state code + county code + site number.
+- `monitor`: PM2.5 monitor characteristics and agencies. Natural key: site + parameter code + POC. References `site`.
+- `daily_observation`: EPA daily summary records for 2024. References `monitor`.
+- `annual_monitor_summary`: EPA annual summaries for 2019–2024, including mean, percentiles, event treatment, completeness, and certification. References `monitor`.
 
-The sample database will have smaller counts. See the [ER diagram](data/normalized/Normalized_EER_diagram.png), [normalization notes](data/normalized/Normalization.md), and [validation evidence](data/normalized/normalized_validation.png).
+The fact tables use surrogate primary keys because some source fields used in their natural record grain are blank. Monitor and site source identifiers remain available as unique natural keys. State/county names and repeated location fields are omitted from the normalized monitor table; display fields live in `site`. State/county names are omitted from `site` because they are determined by their codes. Multi-valued monitor `Exclusions` and `Monitoring Objective` fields, redundant method/scale descriptions, and file extraction dates stay in the unchanged source ZIPs rather than being copied into entity tables.
 
-## Analysis Scripts
+The normalization choices and functional dependencies are documented in `docs/normalization.md`; the entity relationships are shown in `database/AQS_PM25_ERD.md`.
 
-Each member retains two basic and two advanced queries in the repository. The presentation selects one query per member.
+## Downloaded source files
 
-| Area | SQL to use | Results and notes |
-|---|---|---|
-| Arin: delay causes and weekdays | [Normalized queries](queries/delay_causes_day_of_week/Arin_Delay_Causes_Day_Of_Week.sql) | [Verified results and PNGs](queries/delay_causes_day_of_week/README.md) |
-| Audrey: airline delay and on-time performance | [Full normalized dataset queries](queries/airline_delay_on_time_performance/Normalized%20full%20dataset%20outputs/airline_delay_queries.sql) | [Full dataset outputs](queries/airline_delay_on_time_performance/Normalized%20full%20dataset%20outputs/) |
-| Yanyu: cancellations and diversions | [Normalized queries](queries/cancellation_diversion/Cancellation_diversion_analysis.sql) | [Results and notes](queries/cancellation_diversion/README.md) |
-| Bao: airports and routes | [Airport and route queries](queries/airport_and_route_performance/Airport_n_Route_Performance.sql) | [Query outputs](queries/airport_and_route_performance/) |
+`data/raw/` contains the original EPA ZIPs: site and monitor descriptions, the 2024 daily PM2.5 file, and annual concentration-by-monitor files for 2019–2024. The compressed source files are tracked so all group members can build the same tables. They are not manually edited.
 
-`CleanFlight` and `RawFlight` are staging tables. In the normalized schema, weekday information is in `CalendarDate`, carrier codes are in `Airline`, and airport codes are in `Airport` through `Route`. Join only the tables needed for the research question.
+## Build and load the database
 
-The earlier `delay_dayofweek_analysis.sql` files at the root and directly under `queries/` are retained development drafts. Use Arin's linked four-query script for the current weekday analysis. Root-level airline SQL copies are also earlier drafts; use the full normalized dataset script linked above.
+Requirements: Python 3 and MySQL 8. Python preparation uses only the standard library.
 
-## Repository Map
+1. From the repository root, run `python3 scripts/prepare_aqs.py`. It reads the ZIPs directly, checks candidate key uniqueness and join coverage, writes normalized CSVs under `data/normalized/generated/`, creates a local MySQL load script there, and writes a validation report.
+2. Create the schema: `mysql --local-infile=1 -u YOUR_MYSQL_USER -p < database/aqs_pm25_schema.sql`
+3. Load the generated tables: `mysql --local-infile=1 -u YOUR_MYSQL_USER -p < data/normalized/generated/load_aqs.sql`
+4. Check counts and foreign-key coverage: `mysql -u YOUR_MYSQL_USER -p aqs_pm25 < database/validate_aqs.sql`
 
-| Location | Contents |
-|---|---|
-| `data/raw/` | Source dataset ZIP and local downloads |
-| `data/processed/` | Cleaned data and staging-table cleaning script |
-| `data/normalized/` | Normalized schema SQL, table CSVs, ER diagram, and validation evidence |
-| `data/samples/` | Small development sample and staging-table setup/check scripts |
-| `queries/` | Member analysis scripts, outputs, and interpretations |
-| `database/erd/` | Reserved for additional database design diagrams |
-| `scripts/` | Import or validation utilities |
-| `docs/` | Data dictionary and team planning |
-| `report/` | Written analysis and report figures |
+If MySQL reports that local file loading is disabled, enable `local_infile` in the local MySQL server configuration and reconnect with the `--local-infile=1` client option. Do not put passwords in SQL files or the repository. Generated CSVs and the machine-specific loader are ignored by Git and can be recreated from the tracked ZIPs.
 
-`archive/local_exploration/` is ignored local reference work and is not part of the shared deliverables.
+## Analysis and team work
 
-## Work Tracking and Presentation
+- `docs/query_topics.md` contains the proposed four-member topic allocation and advanced-query coverage plan.
+- `queries/arin/` contains Arin's seven AQS queries. One advanced query is the proposed presentation query; it uses a six-year stable-monitor panel and a window function.
+- Teammates should create their own query files under `queries/<member>/` and record the question, SQL, result, and interpretation.
+- The app/dashboard needs at least two meaningful visualizations per member, at least eight total. Slides should show selected queries and their results, not one visualization for every query. The presented SQL should cover four advanced categories.
+- The final technical report, interactive app/dashboard, and evidence of collaborative contributions are separate deliverables and should be tracked alongside the slide deck.
 
-Use the [GitHub Project board](https://github.com/users/aringadre76/projects/2) as the live Kanban tracker. [Team Tasks](docs/Team_tasks.md) records analysis areas and midterm requirements.
+## Data interpretation notes
 
-The [midterm presentation](https://docs.google.com/presentation/d/1MckoCKnu-uFCegQ1mkwLg-TU8M8-AYmbMmK-LxDQj_w/edit) covers the dataset, schema, normalization, MySQL import, selected SQL results, challenges, and contributions. The full four-query sets remain in this repository for instructor review.
-
-## Team Members
-
-- Arin Gadre
-- Bao Nguyen
-- Audrey Wu
-- Yanyu Zhu
+- AQS daily summaries use a local standard day at each monitor, not a UTC day.
+- Annual summaries include different standards, durations, metrics, and exceptional-event treatments. Filter these consistently before comparisons.
+- `Completeness Indicator` and `Certification Indicator` should be considered when selecting monitor-years. A missing/uncertified record does not mean clean air.
+- Negative and unusually high reported values exist. Preserve the EPA source values and document any analysis filters rather than silently deleting them.
+- These are ambient monitor readings. They do not by themselves measure individual exposure or establish causes of air-quality changes.

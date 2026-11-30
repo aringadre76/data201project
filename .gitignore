@@ -1,9 +1,6 @@
-# Keep large source and generated datasets out of Git.
-# Put small, intentionally shareable examples in data/samples/.
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+# Generated normalized CSVs are reproducible from the tracked official ZIPs.
+data/normalized/generated/*.csv
+data/normalized/generated/load_aqs.sql
 
 # Local database files and dumps.
 *.sqlite
@@ -28,6 +25,3 @@ env/
 # Operating system files.
 .DS_Store
 Thumbs.db
-
-# Local-only dataset exploration archive. Contains raw data and exploratory work.
-/archive/local_exploration/
