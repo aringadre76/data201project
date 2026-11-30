@@ -92,7 +92,7 @@ Source: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 
 **SQL:** See `queries/arin/Arin_PM25_Queries.sql`, Advanced 1.
 
-### 10. Arin: Preliminary panel result
+### 10. Arin: Query result (SQLite run)
 
 | Year | Monitors | Equal-monitor average (µg/m³) | Change (µg/m³) |
 |---:|---:|---:|---:|
@@ -107,7 +107,7 @@ Source: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 
 **Calculation note:** Year-over-year changes use unrounded averages and are rounded afterward, so the 2024 change may not equal the subtraction of the displayed rounded means.
 
-**Verification label:** Preliminary profile of source files, not a captured MySQL query result. Replace/confirm after import.
+**Verification label:** Executed in SQLite 3.37.2 from the normalized EPA source rows. Re-run and compare in MySQL after the group import.
 
 ### 11. Bao: Advanced query and result
 
