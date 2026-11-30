@@ -46,13 +46,11 @@ Choose from these topics:
 - Geographic and site-setting differences: How do comparable annual summaries vary by region or site setting?
 - Daily extremes and seasonal patterns: When and where do the highest daily readings occur?
 
-Bao Nguyen, Audrey Wu, and Yanyu Zhu can choose any topic above. Presentation queries should use distinct primary categories; the group must cover at least four categories. Arin's presentation query also uses a CTE, but its primary category is window functions.
-
 After a topic is selected, query files and result notes belong in that member's folder under `queries/`.
 
 Each member needs 2 basic and 5 advanced queries. The dashboard needs 2 meaningful visualizations per member, 8 total. SQLite fallback results are in `queries/arin_gadre/results_sqlite/`; they are not MySQL executions.
 
-The [presentation draft](presentation/Final_Project_Rough_Draft.md) and [agent routing guide](AGENTS.md) cover the remaining deliverables and repository workflow.
+The [editable presentation deck](presentation/DATA201_Group5_Final_Project_Draft.pptx), [individual slide previews](presentation/slide_previews/), and [build script](presentation/build_presentation.py) track the final presentation work. The [agent routing guide](AGENTS.md) covers repository workflow.
 
 ## Interpretation
 
