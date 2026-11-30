@@ -38,6 +38,15 @@ Arin has selected **multi-year trends at stable monitors**. Bao, Audrey, and Yan
 - Geographic and site-setting differences
 - Daily extremes and seasonal patterns
 
+| Member | Selected topic | Presentation category | Status |
+|---|---|---|---|
+| Arin Gadre | Multi-year trends at stable monitors | Window functions (`LAG`) | Selected |
+| Bao Nguyen |  |  | Choose from available topics |
+| Audrey Wu |  |  | Choose from available topics |
+| Yanyu Zhu |  |  | Choose from available topics |
+
+Please claim a topic and primary presentation category in [`docs/query_topics.md`](docs/query_topics.md). The options above are shared, not assigned by person.
+
 Starter guides: [Arin](queries/arin_gadre/README.md), [Bao](queries/bao_nguyen/README.md), [Audrey](queries/audrey_wu/README.md), and [Yanyu](queries/yanyu_zhu/README.md).
 
 Each member needs 2 basic and 5 advanced queries. The presented queries should cover at least 4 advanced categories. Arin will present Advanced 1 as the group's window-function example (`LAG`); it also uses a CTE. Other presenters should choose different primary categories, such as subqueries, views, or indexing, and record them in [`docs/query_topics.md`](docs/query_topics.md). The dashboard needs 2 meaningful visualizations per member, 8 total. Arin's SQLite query outputs are in `queries/arin_gadre/results_sqlite/`; they are not MySQL executions.
