@@ -5,7 +5,7 @@ Use this file to route DATA 201 Group 5 work. The active project is the EPA AQS 
 ## Start here
 
 1. Read `README.md` for the dataset scope, table profile, setup, and current deliverables.
-2. Read `docs/query_topics.md` before proposing or changing a member's topic.
+2. Read the **Query topics and contributions** section of `README.md` before proposing or changing a member's topic.
 3. Check `git status` before editing and preserve existing member work.
 
 ## Route by task
@@ -17,7 +17,7 @@ Use this file to route DATA 201 Group 5 work. The active project is the EPA AQS 
 | Schema, keys, and relationships | `database/aqs_pm25_schema.sql` and `database/AQS_PM25_ERD.md` |
 | Field meanings and source interpretation | `docs/data_dictionary.md` |
 | Normalization rationale | `docs/normalization.md` |
-| Topic selection | `docs/query_topics.md` |
+| Topic selection | `README.md`, under **Query topics and contributions** |
 | Member query work | Create/use `queries/<member>/` after a topic is selected; consult the schema and data dictionary |
 | Arin's SQL and SQLite outputs | `queries/arin_gadre/README.md`, the seven individual `queries/arin_gadre/*.sql` files, and `queries/arin_gadre/results_sqlite/` |
 | Presentation content | `presentation/Final_Project_Rough_Draft.md` and the relevant verified query outputs |
