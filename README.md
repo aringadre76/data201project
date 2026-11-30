@@ -2,7 +2,7 @@
 
 ## Project
 
-We analyze U.S. EPA Air Quality System (AQS) PM2.5 data, parameter 88101. Daily summaries cover 2024; annual monitor summaries cover 2019–2024. Both link to EPA site and monitor metadata. The daily and annual facts have different grains, so do not join them directly by monitor alone.
+This project analyzes U.S. EPA Air Quality System (AQS) PM2.5 data, parameter 88101. Daily summaries cover 2024; annual monitor summaries cover 2019–2024. Both link to EPA site and monitor metadata. The daily and annual facts have different grains and should not be joined directly by monitor alone.
 
 Official source: [EPA AQS AirData](https://aqs.epa.gov/aqsweb/airdata/download_files.html)
 
@@ -31,8 +31,11 @@ Preparation checks keys and metadata joins, then writes normalized CSVs and a va
 
 ## Query topics and contributions
 
-Arin has selected **multi-year trends at stable monitors**. Bao, Audrey, and Yanyu can choose any available topic below; topics are not assigned to individuals. Record selections in [`docs/query_topics.md`](docs/query_topics.md).
+Topic options are shared, not assigned to specific members. Topic and presentation-category selections are tracked in [`docs/query_topics.md`](docs/query_topics.md).
 
+**Topic menu:**
+
+- Multi-year trends at stable monitors (selected by Arin Gadre)
 - Exceptional-event sensitivity
 - Monitor completeness and certification
 - Geographic and site-setting differences
@@ -41,15 +44,15 @@ Arin has selected **multi-year trends at stable monitors**. Bao, Audrey, and Yan
 | Member | Selected topic | Presentation category | Status |
 |---|---|---|---|
 | Arin Gadre | Multi-year trends at stable monitors | Window functions (`LAG`) | Selected |
-| Bao Nguyen |  |  | Choose from available topics |
-| Audrey Wu |  |  | Choose from available topics |
-| Yanyu Zhu |  |  | Choose from available topics |
+| Bao Nguyen | Unselected | Unselected | Open |
+| Audrey Wu | Unselected | Unselected | Open |
+| Yanyu Zhu | Unselected | Unselected | Open |
 
-Please claim a topic and primary presentation category in [`docs/query_topics.md`](docs/query_topics.md). The options above are shared, not assigned by person.
+Members should record a topic and primary presentation category in [`docs/query_topics.md`](docs/query_topics.md). Arin's Advanced 1 query uses `LAG()` and a CTE, with window functions as its primary presentation category. Other presented queries should use distinct primary categories so the group covers at least four categories.
 
 Starter guides: [Arin](queries/arin_gadre/README.md), [Bao](queries/bao_nguyen/README.md), [Audrey](queries/audrey_wu/README.md), and [Yanyu](queries/yanyu_zhu/README.md).
 
-Each member needs 2 basic and 5 advanced queries. The presented queries should cover at least 4 advanced categories. Arin will present Advanced 1 as the group's window-function example (`LAG`); it also uses a CTE. Other presenters should choose different primary categories, such as subqueries, views, or indexing, and record them in [`docs/query_topics.md`](docs/query_topics.md). The dashboard needs 2 meaningful visualizations per member, 8 total. Arin's SQLite query outputs are in `queries/arin_gadre/results_sqlite/`; they are not MySQL executions.
+Each member needs 2 basic and 5 advanced queries. The dashboard needs 2 meaningful visualizations per member, 8 total. SQLite fallback results are in `queries/arin_gadre/results_sqlite/`; they are not MySQL executions.
 
 The [presentation draft](presentation/Final_Project_Rough_Draft.md) and [agent routing guide](AGENTS.md) cover the remaining deliverables and repository workflow.
 
