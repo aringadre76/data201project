@@ -31,15 +31,22 @@ Preparation checks keys and metadata joins, then writes normalized CSVs and a va
 
 ## Query topics and contributions
 
-| Topic | Example analysis question | Possible SQL techniques | Selection |
-|---|---|---|---|
-| Multi-year trends at stable monitors | How did annual PM2.5 means change among monitors observed in every year from 2019–2024? | CTEs, window functions | Selected by Arin Gadre; window functions (`LAG`) reserved for presentation |
-| Exceptional-event sensitivity | How do annual summaries compare across exceptional-event treatments? | CTEs, views | Available |
-| Monitor completeness and certification | How do coverage and certification rules change monitor-year eligibility? | Subqueries, CTEs | Available |
-| Geographic and site-setting differences | How do comparable annual summaries vary by region or site setting? | Views, ranking windows | Available |
-| Daily extremes and seasonal patterns | When and where do the highest daily readings occur? | Window functions, CTEs | Available |
+| Member | Selected topic | Presentation category |
+|---|---|---|
+| Arin Gadre | Multi-year trends at stable monitors | Window functions (`LAG`) |
+| Bao Nguyen |  |  |
+| Audrey Wu |  |  |
+| Yanyu Zhu |  |  |
 
-Bao Nguyen, Audrey Wu, and Yanyu Zhu can claim any available topic. Update its selection with the member's name and primary presentation category. Presentation queries should use distinct primary categories; the group must cover at least four categories. Arin's presentation query also uses a CTE, but its primary category is window functions.
+Choose from these topics:
+
+- Multi-year trends at stable monitors: How did annual PM2.5 means change among monitors observed in every year from 2019–2024?
+- Exceptional-event sensitivity: How do annual summaries compare across exceptional-event treatments?
+- Monitor completeness and certification: How do coverage and certification rules change monitor-year eligibility?
+- Geographic and site-setting differences: How do comparable annual summaries vary by region or site setting?
+- Daily extremes and seasonal patterns: When and where do the highest daily readings occur?
+
+Bao Nguyen, Audrey Wu, and Yanyu Zhu can choose any topic above. Presentation queries should use distinct primary categories; the group must cover at least four categories. Arin's presentation query also uses a CTE, but its primary category is window functions.
 
 After a topic is selected, query files and result notes belong in that member's folder under `queries/`.
 
