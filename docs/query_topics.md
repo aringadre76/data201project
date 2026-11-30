@@ -16,23 +16,23 @@ Arin has selected the multi-year trend topic. The other topics remain available 
 
 ## Member selections
 
-| Member | Selected topic | Status |
-|---|---|---|
-| Arin Gadre | Multi-year trends at stable monitors | Selected |
-| Bao Nguyen |  | Choose an available topic |
-| Audrey Wu |  | Choose an available topic |
-| Yanyu Zhu |  | Choose an available topic |
+| Member | Selected topic | Presentation query / primary category | Status |
+|---|---|---|---|
+| Arin Gadre | Multi-year trends at stable monitors | Advanced 1: window functions (`LAG`); also uses a CTE | Selected |
+| Bao Nguyen |  |  | Choose an available topic and category |
+| Audrey Wu |  |  | Choose an available topic and category |
+| Yanyu Zhu |  |  | Choose an available topic and category |
 
 ## How to select a topic
 
-Bao, Audrey, and Yanyu: choose any topic marked `Available`, then edit your row in the member selection table and change the status to `Selected`. Coordinate so topics stay distinct. If proposing a new topic, confirm that the available tables support it before adding it to the list and claiming it.
+Bao, Audrey, and Yanyu: choose any topic marked `Available` and a primary presentation category not already claimed, then edit your row and change the status to `Selected`. Coordinate so topics and presentation categories stay distinct. If proposing a new topic, confirm that the available tables support it before adding it to the list and claiming it.
 
 ## Query expectations
 
 - Canvas requires seven queries per member in total: two basic and five advanced. It explicitly says mid-presentation queries count toward this total. Because the final dataset changed and the midterm files have been removed from the working tree, this repository is targeting seven AQS-specific queries per member.
 - Each member should keep their queries within their topic, with a question, runnable SQL, result, and interpretation for each.
 - Put each member's work in their starter folder under `queries/`. The folder guide names the expected query file and result notes.
-- For the presentation, select one strong advanced query per member. The four presented queries should demonstrate at least four categories across the group, for example window functions, CTEs, subqueries, and views.
+- For the presentation, select one strong advanced query per member. Arin will present Advanced 1 as the window-function example (`LAG`); that query also uses a CTE. Other presenters should choose different primary categories and record them here. Across the group, the four presented queries should demonstrate at least four categories, for example window functions, CTEs, subqueries, and views.
 - The dashboard needs at least eight meaningful visualizations overall, at least two per member.
 
 ## Arin's selected panel definition
