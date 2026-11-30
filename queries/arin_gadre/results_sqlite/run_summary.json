@@ -1,6 +1,14 @@
 {
   "engine": "SQLite 3.37.2",
-  "source_query_file": "queries/arin_gadre/Arin_PM25_Queries.sql",
+  "source_query_files": [
+    "queries/arin_gadre/basic_1_eligible_monitors.sql",
+    "queries/arin_gadre/basic_2_annual_summary_by_year.sql",
+    "queries/arin_gadre/advanced_1_stable_panel_trend.sql",
+    "queries/arin_gadre/advanced_2_top_monitors_by_year.sql",
+    "queries/arin_gadre/advanced_3_above_year_average.sql",
+    "queries/arin_gadre/advanced_4_filtered_view_summary.sql",
+    "queries/arin_gadre/advanced_5_monitor_vs_panel_average.sql"
+  ],
   "dialect_adaptations": [
     "Removed MySQL USE aqs_pm25 statement",
     "Changed CREATE OR REPLACE VIEW to CREATE VIEW"

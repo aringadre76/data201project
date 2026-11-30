@@ -90,7 +90,7 @@ Source: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 
 **Method:** Filter to the 2012 24-hour PM2.5 standard, Daily Mean metric, 24-hour duration, and No Events rows. Keep monitors present in all six years with at least 75% observation coverage each year. Use a CTE to create the balanced panel and `LAG()` to calculate year-over-year change.
 
-**SQL:** See `queries/arin_gadre/Arin_PM25_Queries.sql`, Advanced 1.
+**SQL:** See `queries/arin_gadre/advanced_1_stable_panel_trend.sql`.
 
 ### 10. Arin: Query result (SQLite run)
 

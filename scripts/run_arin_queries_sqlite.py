@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Arin's MySQL 8 query file against the same normalized rows in SQLite.
+"""Run Arin's seven MySQL 8 query files against the same rows in SQLite.
 
 This is a local fallback for analysis when MySQL is unavailable. The only SQL
 dialect edits are removing `USE aqs_pm25` and adapting CREATE OR REPLACE VIEW to
@@ -19,17 +19,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "data" / "normalized" / "generated"
-QUERY_FILE = ROOT / "queries" / "arin_gadre" / "Arin_PM25_Queries.sql"
-OUTPUT = ROOT / "queries" / "arin_gadre" / "results_sqlite"
+QUERY_DIR = ROOT / "queries" / "arin_gadre"
+OUTPUT = QUERY_DIR / "results_sqlite"
 TABLES = ("site", "monitor", "daily_observation", "annual_monitor_summary")
-RESULT_NAMES = (
-    "basic_1",
-    "basic_2",
-    "advanced_1_stable_panel_trend",
-    "advanced_2_top_monitors_by_year",
-    "advanced_3_above_year_average",
-    "advanced_4_filtered_view_summary",
-    "advanced_5_monitor_vs_panel_average",
+QUERY_SPECS = (
+    ("basic_1", "basic_1_eligible_monitors.sql"),
+    ("basic_2", "basic_2_annual_summary_by_year.sql"),
+    ("advanced_1_stable_panel_trend", "advanced_1_stable_panel_trend.sql"),
+    ("advanced_2_top_monitors_by_year", "advanced_2_top_monitors_by_year.sql"),
+    ("advanced_3_above_year_average", "advanced_3_above_year_average.sql"),
+    ("advanced_4_filtered_view_summary", "advanced_4_filtered_view_summary.sql"),
+    ("advanced_5_monitor_vs_panel_average", "advanced_5_monitor_vs_panel_average.sql"),
 )
 
 
@@ -149,38 +149,40 @@ def main() -> None:
                 "ON annual_monitor_summary (monitor_id, summary_year)"
             )
 
-            statements = query_statements(QUERY_FILE.read_text(encoding="utf-8"))
-            select_index = 0
-            for statement in statements:
-                cursor = connection.execute(statement)
-                if cursor.description is None:
-                    continue
-                if select_index >= len(RESULT_NAMES):
-                    raise ValueError("Found more result queries than expected")
-                name = RESULT_NAMES[select_index]
-                select_index += 1
-                columns = [field[0] for field in cursor.description]
+            for name, filename in QUERY_SPECS:
+                statements = query_statements((QUERY_DIR / filename).read_text(encoding="utf-8"))
                 result_path = OUTPUT / f"{name}.csv"
                 count = 0
-                with result_path.open("w", encoding="utf-8", newline="") as handle:
-                    writer = csv.writer(handle, lineterminator="\n")
-                    writer.writerow(columns)
-                    while rows := cursor.fetchmany(10_000):
-                        writer.writerows(rows)
-                        count += len(rows)
+                found_result = False
+                for statement in statements:
+                    cursor = connection.execute(statement)
+                    if cursor.description is None:
+                        continue
+                    if found_result:
+                        raise ValueError(f"Found multiple result queries in {filename}")
+                    columns = [field[0] for field in cursor.description]
+                    with result_path.open("w", encoding="utf-8", newline="") as handle:
+                        writer = csv.writer(handle, lineterminator="\n")
+                        writer.writerow(columns)
+                        while rows := cursor.fetchmany(10_000):
+                            writer.writerows(rows)
+                            count += len(rows)
+                    found_result = True
+                if not found_result:
+                    raise ValueError(f"No result query found in {filename}")
                 result_counts[name] = count
             connection.commit()
         finally:
             connection.close()
 
-    if len(result_counts) != len(RESULT_NAMES):
+    if len(result_counts) != len(QUERY_SPECS):
         raise ValueError(
-            f"Expected {len(RESULT_NAMES)} query results, found {len(result_counts)}"
+            f"Expected {len(QUERY_SPECS)} query results, found {len(result_counts)}"
         )
 
     summary = {
         "engine": "SQLite " + sqlite3.sqlite_version,
-        "source_query_file": "queries/arin_gadre/Arin_PM25_Queries.sql",
+        "source_query_files": [f"queries/arin_gadre/{filename}" for _, filename in QUERY_SPECS],
         "dialect_adaptations": [
             "Removed MySQL USE aqs_pm25 statement",
             "Changed CREATE OR REPLACE VIEW to CREATE VIEW",

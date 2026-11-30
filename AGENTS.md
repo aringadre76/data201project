@@ -19,7 +19,7 @@ Use this file to route DATA 201 Group 5 work. The active project is the EPA AQS 
 | Normalization rationale | `docs/normalization.md` |
 | Topic selection | `docs/query_topics.md` |
 | Member query work | The member's `queries/<member>/README.md`, plus the schema and data dictionary |
-| Arin's SQL and SQLite outputs | `queries/arin_gadre/README.md`, `queries/arin_gadre/Arin_PM25_Queries.sql`, and `queries/arin_gadre/results_sqlite/` |
+| Arin's SQL and SQLite outputs | `queries/arin_gadre/README.md`, the seven individual `queries/arin_gadre/*.sql` files, and `queries/arin_gadre/results_sqlite/` |
 | Presentation content | `presentation/Final_Project_Rough_Draft.md` and the relevant verified query outputs |
 
 ## Project constraints
@@ -28,7 +28,7 @@ Use this file to route DATA 201 Group 5 work. The active project is the EPA AQS 
 - Keep daily observations and annual summaries at their separate grains. Do not join the two fact tables on `monitor_id` alone.
 - Keep query filters explicit for standard, metric, sample duration, and exceptional-event treatment. Distinguish monitor readings from population exposure and correlation from causation.
 - Each member contributes at least 2 basic and 5 advanced queries. The group's presented queries should cover at least 4 advanced technique categories. The dashboard requirement is at least 2 meaningful visualizations per member.
-- The query runner `scripts/run_arin_queries_sqlite.py` executes Arin's file only. Label its outputs as SQLite results; do not describe them as MySQL results. Use MySQL 8 for the project's MySQL deliverable and report only executions actually performed.
+- The query runner `scripts/run_arin_queries_sqlite.py` executes Arin's seven files only. Label its outputs as SQLite results; do not describe them as MySQL results. Use MySQL 8 for the project's MySQL deliverable and report only executions actually performed.
 - Preserve the raw EPA ZIPs. Regenerate normalized CSVs with `python3 scripts/prepare_aqs.py`; the CSVs and machine-specific loader are ignored by Git.
 - Never add passwords, tokens, or personal credentials to the repository.
 - Keep commits focused by deliverable. Do not rewrite published Git history or force-push.
