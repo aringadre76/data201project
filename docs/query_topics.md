@@ -1,17 +1,31 @@
-# Proposed Query Topics and Presentation Coverage
+# Topic Choices and Presentation Coverage
 
-Dataset: EPA AQS PM2.5, parameter code 88101. Arin's topic is selected. The other three topics below are suggestions for their members to claim or replace.
+Dataset: EPA AQS PM2.5, parameter code 88101. Choose from the available topic list below. Topics are not assigned to particular members; each member should claim one available topic in the selection table.
 
-| Member | Topic | Main question | Suggested advanced method | Selection status |
-|---|---|---|---|---|
-| Arin Gadre | Multi-year trends at stable monitors | Among consistently monitored sites from 2019–2024, how did annual PM2.5 means change? | Window function (`LAG`) | Selected |
-| Bao Nguyen | Exceptional-event sensitivity (suggested) | How do annual/daily summaries differ when exceptional-event data is included or excluded? | CTEs | Available to claim or replace |
-| Audrey Wu | Monitor completeness and certification (suggested) | How does monitoring completeness affect which monitors qualify for comparison? | Subqueries | Available to claim or replace |
-| Yanyu Zhu | Site setting and geographic differences (suggested) | How do PM2.5 summaries vary by urban/rural setting and site location? | View-based analysis | Available to claim or replace |
+## Available topics
+
+| Topic | Example question | Possible advanced techniques | Status |
+|---|---|---|---|
+| Multi-year trends at stable monitors | Among monitors consistently observed from 2019–2024, how did annual PM2.5 means change? | CTEs, window functions | Selected by Arin |
+| Exceptional-event sensitivity | How do annual summaries differ across exceptional-event treatments for comparable monitors and years? | CTEs, views | Available |
+| Monitor completeness and certification | How does coverage or certification affect which monitor-years qualify for comparison? | Subqueries, CTEs | Available |
+| Geographic and site-setting differences | How do comparable annual summaries vary by region, urban/rural setting, or land use? | Views, ranking windows | Available |
+| Daily extremes and seasonal patterns | When and where do the highest daily PM2.5 readings occur, and how do patterns vary across the year? | Window functions, CTEs | Available |
+
+Arin has selected the multi-year trend topic. The other topics remain available to any teammate. Members may propose a different topic if the selected tables support it.
+
+## Member selections
+
+| Member | Selected topic | Status |
+|---|---|---|
+| Arin Gadre | Multi-year trends at stable monitors | Selected |
+| Bao Nguyen |  | Choose an available topic |
+| Audrey Wu |  | Choose an available topic |
+| Yanyu Zhu |  | Choose an available topic |
 
 ## How to select a topic
 
-Bao, Audrey, and Yanyu should edit their row in this document after agreeing on a topic. Replace the suggested topic if needed and change the status to `Selected`. Keep topics distinct enough to produce different questions and useful SQL. If proposing a different topic, confirm that the available tables support it before claiming it.
+Bao, Audrey, and Yanyu: choose any topic marked `Available`, then edit your row in the member selection table and change the status to `Selected`. Coordinate so topics stay distinct. If proposing a new topic, confirm that the available tables support it before adding it to the list and claiming it.
 
 ## Query expectations
 

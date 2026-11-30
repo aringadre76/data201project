@@ -54,14 +54,16 @@ If MySQL reports that local file loading is disabled, enable `local_infile` in t
 
 - [`docs/query_topics.md`](docs/query_topics.md) is the source of truth for topic choices and query coverage.
 - [`queries/arin/`](queries/arin/README.md) contains Arin's seven AQS queries. One advanced query is the proposed presentation query; it uses a six-year stable-monitor panel and a window function.
-- Bao, Audrey, and Yanyu: choose one of these topic suggestions or propose another AQS topic. Record your choice in [`docs/query_topics.md`](docs/query_topics.md) before starting so the group can avoid overlap. Arin's trend topic is already selected.
+- Bao, Audrey, and Yanyu: choose any unclaimed topic from the list below. The options are not assigned to specific people. Record your choice in [`docs/query_topics.md`](docs/query_topics.md) before starting so the group can avoid overlap.
 
-| Member | Suggested topic | Status |
-|---|---|---|
-| Arin Gadre | Multi-year trends at stable monitors | Selected |
-| Bao Nguyen | Exceptional-event sensitivity | Available to claim or replace |
-| Audrey Wu | Monitor completeness and certification | Available to claim or replace |
-| Yanyu Zhu | Site setting and geographic differences | Available to claim or replace |
+**Available topics:**
+
+- Exceptional-event sensitivity
+- Monitor completeness and certification
+- Geographic and site-setting differences
+- Daily extremes and seasonal patterns
+
+Arin has already selected multi-year trends at stable monitors. Current member selections are tracked in `docs/query_topics.md`.
 
 - Your starter folders are [Bao's](queries/bao_nguyen/README.md), [Audrey's](queries/audrey_wu/README.md), and [Yanyu's](queries/yanyu_zhu/README.md). Each folder has a short contribution guide. Put your 2 basic and 5 advanced queries there, with the question, SQL, result, and interpretation for each.
 - The app/dashboard needs at least two meaningful visualizations per member, at least eight total. Slides should show selected queries and their results, not one visualization for every query. The presented SQL should cover four advanced categories.

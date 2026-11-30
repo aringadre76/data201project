@@ -1,6 +1,6 @@
 # Yanyu Zhu: Query Work
 
-**Topic status:** Not selected yet. The current suggestion is site-setting and geographic differences. Claim or replace it in `docs/query_topics.md` after coordinating with the group.
+**Topic status:** Not selected yet. Choose any available topic from `docs/query_topics.md` and record it in the member selection table before starting.
 
 After choosing a topic, add `Yanyu_PM25_Queries.sql` here with 2 basic and 5 advanced queries. For each query, record its question and technique in SQL comments, and save a result plus a short interpretation. Label the engine used for every result. The shared SQLite runner currently executes Arin's queries only.
 
