@@ -50,7 +50,7 @@ Topic options are shared, not assigned to specific members. Topic and presentati
 
 Members should record a topic and primary presentation category in [`docs/query_topics.md`](docs/query_topics.md). Arin's Advanced 1 query uses `LAG()` and a CTE, with window functions as its primary presentation category. Other presented queries should use distinct primary categories so the group covers at least four categories.
 
-Starter guides: [Arin](queries/arin_gadre/README.md), [Bao](queries/bao_nguyen/README.md), [Audrey](queries/audrey_wu/README.md), and [Yanyu](queries/yanyu_zhu/README.md).
+After a topic is selected, query files and result notes belong in that member's folder under `queries/`.
 
 Each member needs 2 basic and 5 advanced queries. The dashboard needs 2 meaningful visualizations per member, 8 total. SQLite fallback results are in `queries/arin_gadre/results_sqlite/`; they are not MySQL executions.
 
