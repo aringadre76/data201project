@@ -1,0 +1,28 @@
+{
+  "engine": "SQLite 3.37.2",
+  "source_query_file": "queries/arin/Arin_PM25_Queries.sql",
+  "dialect_adaptations": [
+    "Removed MySQL USE aqs_pm25 statement",
+    "Changed CREATE OR REPLACE VIEW to CREATE VIEW"
+  ],
+  "source_table_rows_loaded": {
+    "site": 1181,
+    "monitor": 2445,
+    "daily_observation": 740924,
+    "annual_monitor_summary": 108962
+  },
+  "query_result_rows": {
+    "basic_1": 6,
+    "basic_2": 6,
+    "advanced_1_stable_panel_trend": 6,
+    "advanced_2_top_monitors_by_year": 60,
+    "advanced_3_above_year_average": 1657,
+    "advanced_4_filtered_view_summary": 6,
+    "advanced_5_monitor_vs_panel_average": 1488
+  },
+  "presentation_result": {
+    "query": "advanced_1_stable_panel_trend",
+    "csv": "advanced_1_stable_panel_trend.csv",
+    "interpretation": "Equal-monitor average for the 248-monitor balanced panel; not population-weighted and not causal."
+  }
+}
