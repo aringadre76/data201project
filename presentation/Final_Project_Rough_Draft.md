@@ -6,8 +6,10 @@ This is transfer-ready slide content for the final presentation. The three peer-
 
 ### 1. Fine Particles, Shared Data
 
-**EPA PM2.5 monitoring across U.S. sites**  
-DATA 201, Group 5  
+**EPA PM2.5 monitoring across U.S. sites**
+
+DATA 201, Group 5
+
 Arin Gadre · Bao Nguyen · Audrey Wu · Yanyu Zhu
 
 **Speaker note:** We built a relational database from EPA Air Quality System records to examine how fine-particle readings vary across places and years.
@@ -42,7 +44,8 @@ Source: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 
 ### 5. Relational design
 
-`site` 1 ─── many `monitor` 1 ─── many `daily_observation`  
+`site` 1 ─── many `monitor` 1 ─── many `daily_observation`
+
 `monitor` 1 ─── many `annual_monitor_summary`
 
 - `site` primary key: `site_id`; natural key: state + county + site number.
@@ -143,7 +146,8 @@ Source: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 
 ### 16. Questions
 
-**Questions?**  
+**Questions?**
+
 We can discuss the dataset scope, normalization choices, stable-monitor rule, query methods, and dashboard filters.
 
 ## Rehearsal guide
