@@ -1,6 +1,6 @@
 {
   "engine": "SQLite 3.37.2",
-  "source_query_file": "queries/arin/Arin_PM25_Queries.sql",
+  "source_query_file": "queries/arin_gadre/Arin_PM25_Queries.sql",
   "dialect_adaptations": [
     "Removed MySQL USE aqs_pm25 statement",
     "Changed CREATE OR REPLACE VIEW to CREATE VIEW"

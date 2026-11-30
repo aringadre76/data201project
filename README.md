@@ -53,7 +53,7 @@ If MySQL reports that local file loading is disabled, enable `local_infile` in t
 ## Analysis and team work
 
 - [`docs/query_topics.md`](docs/query_topics.md) is the source of truth for topic choices and query coverage.
-- [`queries/arin/`](queries/arin/README.md) contains Arin's seven AQS queries. One advanced query is the proposed presentation query; it uses a six-year stable-monitor panel and a window function.
+- [`queries/arin_gadre/`](queries/arin_gadre/README.md) contains Arin's seven AQS queries. One advanced query is the proposed presentation query; it uses a six-year stable-monitor panel and a window function.
 - Bao, Audrey, and Yanyu: choose any unclaimed topic from the list below. The options are not assigned to specific people. Record your choice in [`docs/query_topics.md`](docs/query_topics.md) before starting so the group can avoid overlap.
 
 **Available topics:**

@@ -19,7 +19,7 @@ Use this file to route DATA 201 Group 5 work. The active project is the EPA AQS 
 | Normalization rationale | `docs/normalization.md` |
 | Topic selection | `docs/query_topics.md` |
 | Member query work | The member's `queries/<member>/README.md`, plus the schema and data dictionary |
-| Arin's SQL and SQLite outputs | `queries/arin/README.md`, `queries/arin/Arin_PM25_Queries.sql`, and `queries/arin/results_sqlite/` |
+| Arin's SQL and SQLite outputs | `queries/arin_gadre/README.md`, `queries/arin_gadre/Arin_PM25_Queries.sql`, and `queries/arin_gadre/results_sqlite/` |
 | Presentation content | `presentation/Final_Project_Rough_Draft.md` and the relevant verified query outputs |
 
 ## Project constraints

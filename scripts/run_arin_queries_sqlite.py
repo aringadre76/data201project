@@ -19,8 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "data" / "normalized" / "generated"
-QUERY_FILE = ROOT / "queries" / "arin" / "Arin_PM25_Queries.sql"
-OUTPUT = ROOT / "queries" / "arin" / "results_sqlite"
+QUERY_FILE = ROOT / "queries" / "arin_gadre" / "Arin_PM25_Queries.sql"
+OUTPUT = ROOT / "queries" / "arin_gadre" / "results_sqlite"
 TABLES = ("site", "monitor", "daily_observation", "annual_monitor_summary")
 RESULT_NAMES = (
     "basic_1",
@@ -180,7 +180,7 @@ def main() -> None:
 
     summary = {
         "engine": "SQLite " + sqlite3.sqlite_version,
-        "source_query_file": "queries/arin/Arin_PM25_Queries.sql",
+        "source_query_file": "queries/arin_gadre/Arin_PM25_Queries.sql",
         "dialect_adaptations": [
             "Removed MySQL USE aqs_pm25 statement",
             "Changed CREATE OR REPLACE VIEW to CREATE VIEW",
