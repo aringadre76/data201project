@@ -7,6 +7,7 @@ import csv
 import io
 import json
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -184,7 +185,7 @@ def main() -> None:
     fact_monitors: set[tuple[str, str, str, str, str]] = set()
     annual_counts: dict[int, int] = {}
     annual_candidate_duplicates: dict[int, int] = {}
-    trend_rows: dict[int, dict[tuple[str, str, str, str, str], tuple[float, float]]] = {}
+    trend_rows: dict[int, dict[tuple[str, str, str, str, str], tuple[Decimal, Decimal]]] = {}
 
     daily_candidates: set[tuple[str, ...]] = set()
     daily_count = 0
@@ -214,8 +215,8 @@ def main() -> None:
                 and clean(row["Event Type"]) == "No Events"
             ):
                 trend_rows[year][monitor_key(row)] = (
-                    float(row["Arithmetic Mean"]),
-                    float(row["Observation Percent"]),
+                    Decimal(row["Arithmetic Mean"]),
+                    Decimal(row["Observation Percent"]),
                 )
         annual_counts[year] = count
         annual_candidate_duplicates[year] = count - len(seen)
@@ -252,16 +253,22 @@ def main() -> None:
         key for key in common_trend_monitors
         if min(trend_rows[year][key][1] for year in YEARS) >= 75
     }
-    stable_panel_means = {
-        str(year): round(
-            sum(trend_rows[year][key][0] for key in stable_75_monitors) / len(stable_75_monitors),
-            3,
-        )
+    stable_panel_mean_raw = {
+        year: sum(
+            (trend_rows[year][key][0] for key in stable_75_monitors),
+            Decimal(0),
+        ) / len(stable_75_monitors)
         for year in YEARS
+    }
+    stable_panel_means = {
+        str(year): float(value.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
+        for year, value in stable_panel_mean_raw.items()
     }
     stable_panel_changes = {
         str(year): None if year == min(YEARS) else round(
-            stable_panel_means[str(year)] - stable_panel_means[str(year - 1)], 3
+            float((stable_panel_mean_raw[year] - stable_panel_mean_raw[year - 1]).quantize(
+                Decimal("0.001"), rounding=ROUND_HALF_UP
+            )), 3
         )
         for year in YEARS
     }

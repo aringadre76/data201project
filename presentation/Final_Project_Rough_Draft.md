@@ -101,9 +101,11 @@ Source: https://aqs.epa.gov/aqsweb/airdata/download_files.html
 | 2021 | 248 | 8.219 | +0.505 |
 | 2022 | 248 | 7.494 | −0.725 |
 | 2023 | 248 | 8.666 | +1.172 |
-| 2024 | 248 | 7.430 | −1.236 |
+| 2024 | 248 | 7.430 | −1.237 |
 
 **Takeaway:** The panel average rose in 2021 and 2023 and fell in 2024. This is an equally weighted average of 248 monitors, not a population-weighted estimate.
+
+**Calculation note:** Year-over-year changes use unrounded averages and are rounded afterward, so the 2024 change may not equal the subtraction of the displayed rounded means.
 
 **Verification label:** Preliminary profile of source files, not a captured MySQL query result. Replace/confirm after import.
 
