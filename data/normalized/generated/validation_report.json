@@ -1,0 +1,99 @@
+{
+  "source": "EPA Air Quality System (AQS), parameter 88101 (PM2.5)",
+  "profiled_on": "2026-11-29",
+  "scope": {
+    "daily": "2024-01-01 through 2024-12-31",
+    "annual": "2019 through 2024"
+  },
+  "table_rows": {
+    "site": 1181,
+    "monitor": 2445,
+    "daily_observation": 740924,
+    "annual_monitor_summary": 108962
+  },
+  "table_columns": {
+    "site": 26,
+    "monitor": 15,
+    "daily_observation": 15,
+    "annual_monitor_summary": 38
+  },
+  "annual_pm25_rows_by_year": {
+    "2019": 15374,
+    "2020": 17072,
+    "2021": 16975,
+    "2022": 17881,
+    "2023": 26562,
+    "2024": 15098
+  },
+  "trend_panel": {
+    "filters": {
+      "pollutant_standard": "PM25 24-hour 2012",
+      "metric_used": "Daily Mean",
+      "sample_duration": "24 HOUR",
+      "event_type": "No Events",
+      "all_years": "2019-2024",
+      "minimum_observation_percent_each_year": 75
+    },
+    "qualifying_monitor_rows_by_year": {
+      "2019": 738,
+      "2020": 629,
+      "2021": 608,
+      "2022": 550,
+      "2023": 473,
+      "2024": 501
+    },
+    "common_monitor_ids_without_coverage_filter": 339,
+    "stable_monitor_ids_at_75_percent": 248,
+    "equal_monitor_weighted_average_by_year": {
+      "2019": 7.64,
+      "2020": 7.714,
+      "2021": 8.219,
+      "2022": 7.494,
+      "2023": 8.666,
+      "2024": 7.43
+    },
+    "change_from_prior_year": {
+      "2019": null,
+      "2020": 0.074,
+      "2021": 0.505,
+      "2022": -0.725,
+      "2023": 1.172,
+      "2024": -1.236
+    }
+  },
+  "daily_candidate_key_duplicates": 0,
+  "annual_candidate_key_duplicates_by_year": {
+    "2019": 0,
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0
+  },
+  "site_metadata_join_misses": 0,
+  "monitor_metadata_join_misses": 0,
+  "source_natural_keys": {
+    "site": [
+      "State Code",
+      "County Code",
+      "Site Number"
+    ],
+    "monitor": [
+      "State Code",
+      "County Code",
+      "Site Number",
+      "Parameter Code",
+      "POC"
+    ]
+  },
+  "fact_grains": {
+    "daily_observation": "one EPA daily summary record at a monitor and source-defined date/duration/standard/event/method grain",
+    "annual_monitor_summary": "one EPA annual summary record at a monitor and source-defined year/duration/standard/metric/event/method grain"
+  },
+  "notes": [
+    "Empty source fields are written as \\N for MySQL NULL import.",
+    "Daily and annual facts are separate grains; do not join them directly on monitor_id without matching period and aggregation definitions.",
+    "State and county names are omitted from site to avoid repeating names functionally determined by their codes; coordinates and locality remain available.",
+    "Method names repeated with method codes are omitted from monitor and daily tables; annual method name is retained because the annual source has no method code."
+  ]
+}
