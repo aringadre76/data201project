@@ -25,7 +25,7 @@ SELECT
     COUNT(*) AS monitor_count,
     ROUND(AVG(arithmetic_mean), 3) AS average_monitor_annual_mean,
     ROUND(AVG(observation_percent), 1) AS average_observation_percent,
-    SUM(completeness_indicator = 'Y') AS complete_monitor_count
+    SUM(CASE WHEN completeness_indicator = 'Y' THEN 1 ELSE 0 END) AS complete_monitor_count
 FROM v_pm25_annual_2012_daily_mean
 GROUP BY summary_year
 ORDER BY summary_year;
