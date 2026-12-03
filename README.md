@@ -35,7 +35,7 @@ Preparation checks keys and metadata joins, then writes normalized CSVs and a va
 |---|---|---|
 | Arin Gadre | Multi-year trends at stable monitors | Window functions (`LAG`) |
 | Bao Nguyen |  |  |
-| Audrey Wu |  |  |
+| Audrey Wu | Geographic and site-setting differences | Common table expressions (CTEs) |
 | Yanyu Zhu | Daily extremes and seasonal patterns | Subquery |
 
 Choose from these topics:
