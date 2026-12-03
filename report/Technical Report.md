@@ -1,6 +1,6 @@
 # DATA 201 Group Project Technical Report
 
-**Project title:** Daily Extremes and Seasonal Patterns in 2024 EPA PM2.5 Data  
+**Project title:** Multi-Year Trends, Exceptional Events, and Daily PM2.5 Patterns in EPA AQS Data
 **Course:** DATA 201  
 **Group:** Group 5  
 **Team members:** Arin Gadre, Audrey Wu, Bao Nguyen, Yanyu Zhu  
@@ -10,7 +10,7 @@
 
 ## 1. Abstract
 
-This project analyzes 2024 EPA Air Quality System (AQS) daily PM2.5 observations using a normalized MySQL database. The goal is to investigate monthly seasonal patterns and unusually high daily PM2.5 readings across monitoring locations. We cleaned and filtered the data and used SQL queries involving joins, aggregation, subqueries, CTEs, conditional aggregation, and window functions. The results show that the calculated 2024 annual average was 7.631, six months were above this baseline, and July had the highest monthly average at 9.445. State code 06 recorded the greatest number of extreme readings, with 1,339 readings across 241 days. The results are connected to an interactive Flask dashboard with eight planned visualizations. Overall, the project demonstrates how relational database design and SQL analysis can support the interpretation of environmental monitoring data.
+This project analyzes U.S. Environmental Protection Agency Air Quality System (EPA AQS) PM2.5 data (parameter code 88101) using a normalized MySQL database and an interactive Flask dashboard. The dataset combines 2024 daily observations with annual monitor summaries from 2019 through 2024, linked to site and monitor metadata. The database contains 1,181 sites, 2,445 monitors, 740,924 daily observations, and 108,962 annual summary records. The team examined four topics: multi-year trends at stable monitors, exceptional-event sensitivity, geographic and site-setting differences, and daily extremes and seasonal patterns. SQL techniques include multi-table joins, aggregation, subqueries, CTEs, views, and window functions. For the daily analysis, 59,782 valid 24-hour observations were used; six months were above the 2024 annual average of 7.631 µg/m³, and July had the highest monthly average at 9.445 µg/m³. State code 06 had the largest count of readings above the project’s extreme threshold, with 1,339 readings across 241 days. The dashboard presents eight SQL-driven visualizations, two for each member. Monitor readings describe conditions at monitoring locations; they are not population-weighted exposure estimates and do not establish causation.
 
 ## 2. Introduction
 
@@ -29,38 +29,36 @@ Our project investigates daily PM2.5 extremes and seasonal patterns in 2024 EPA 
 - Compare groups of monitors, states, or sites using SQL-derived measures.
 - Present the results in a dashboard that is easy to interpret.
 
+
 ## 3. Dataset and Data Processing
 
-### 3.1 Dataset Source
+### 3.1 Dataset source and scope
 
-**Source:** EPA Air Quality System (AQS) daily PM2.5 data  
-**Dataset link:** https://aqs.epa.gov/aqsweb/airdata/download_files.html  
-**Observation period:** January 1, 2024 through December 31, 2024  
-**Database:** `aqs_pm25`
+The project uses EPA AQS AirData for PM2.5 (parameter code `88101`). It combines daily summary data for January 1–December 31, 2024, annual monitor summaries for 2019–2024, and site and monitor metadata. Daily observations and annual summaries have different grains and are stored in separate fact tables.
 
-The project uses daily PM2.5 observations together with monitor and site information. The raw database contains 740,924 daily observation rows and 2,445 monitors associated with parameter code `88101`.
+| Table | Scope | Rows | Columns |
+|---|---|---:|---:|
+| `site` | Selected monitoring sites | 1,181 | 26 |
+| `monitor` | Selected PM2.5 monitors | 2,445 | 15 |
+| `daily_observation` | Daily observations in 2024 | 740,924 | 15 |
+| `annual_monitor_summary` | Annual summaries, 2019–2024 | 108,962 | 38 |
 
-### 3.2 Important Data Fields
+Source: [EPA AQS AirData](https://aqs.epa.gov/aqsweb/airdata/download_files.html). The original source ZIP files and checksums are preserved in `data/raw/`.
 
-- `date_local`
-- `arithmetic_mean`
-- `sample_duration`
-- `parameter_code`
-- `monitor_id`
-- `state_code`
-- `county_code`
-- `site_number`
+### 3.2 Cleaning and analysis filters
 
-### 3.3 Cleaning and Filtering
+The preparation script filters the source files to PM2.5 parameter code `88101`, retains records that join to the selected site and monitor metadata, and writes blank source values as SQL `NULL` for import. Daily analyses use 24-hour observations with non-null arithmetic means in 2024. The monthly analysis uses 59,782 valid observations after those filters. Annual comparisons apply the stated standard, metric, duration, and event-treatment filters for each query; the specific filters are documented in the query files.
 
-The analysis uses PM2.5 parameter code `88101`, 24-hour observations, non-null PM2.5 averages, and dates from January 1, 2024 through December 31, 2024. After filtering, 59,782 valid 24-hour readings were used in the monthly analyses. Records with null PM2.5 averages were excluded. The loading checks reported zero rows without events.
+### 3.3 Data validation
+
+The generated validation report records zero duplicate rows at the checked daily and annual source grains and zero misses when joining selected source records to site and monitor metadata. The report also records the balanced-panel comparison set used for the trend analysis: 248 monitors meet the 75% observation-coverage threshold in every year from 2019 through 2024. These checks are available in `data/normalized/generated/validation_report.json`.
 
 
 ## 4. Schema and Normalization
 
 ### 4.1 ER/EER Diagram
 
-The database contains four main relational tables: `site`, `monitor`, `daily_observation`, and `annual_monitor_summary`.
+The normalized model uses `site` as the parent of `monitor`; `monitor` is the parent of both daily observations and annual monitor summaries. The daily and annual fact tables remain separate because they represent different time grains.
 
 
 
@@ -83,33 +81,30 @@ Foreign key constraints maintain referential integrity between sites, monitors, 
 
 Daily observations and annual summaries are stored in separate tables because they have different time grains and summary definitions. They should not be joined using only `monitor_id` without additional date, year, standard, metric, and event filters.
 
-### 4.4 Normalization
 
-**First Normal Form (1NF):**  
-Each row represents one record and each column contains an individual value. Repeating site and monitor information is not stored in every observation row.
+### 4.4: Normalization
 
-**Second Normal Form (2NF):**  
-Site characteristics are stored in the `site` table, monitor characteristics are stored in the `monitor` table, and measurement values are stored in separate fact tables. This prevents partial dependencies and repeated descriptive data.
+First Normal Form (1NF):
+Each stored field contains a single value, and each row represents one site, monitor, daily observation, or annual summary. The semicolon-separated source fields that are not needed for this project are not stored as repeating lists in the relational tables.
 
-**Third Normal Form (3NF):**  
-Each non-key attribute depends only on the key of its own table. Geographic attributes such as city, coordinates, land use, and location setting are stored at the site level, while monitor attributes are stored at the monitor level. Daily and annual measurement attributes remain in their respective fact tables.
+Second Normal Form (2NF):
+The tables use single-column surrogate primary keys. Site descriptions are stored with site_id, monitor characteristics with monitor_id, and measurement attributes with their respective fact-row keys. This prevents site and monitor descriptions from being repeated in every measurement row. The source natural keys are retained as unique constraints: (state_code, county_code, site_number) for sites and (site_id, parameter_code, poc) for monitors.
 
-This normalized design reduces data redundancy, supports consistent updates, preserves referential integrity, and keeps daily and annual EPA data at their correct levels of detail.
-
-The complete schema is available in [`database/aqs_pm25_schema.sql`](../database/aqs_pm25_schema.sql), and the separate ERD file is available in [`database/AQS_PM25_ERD.md`](../database/AQS_PM25_ERD.md).
-
+Third Normal Form (3NF):
+Non-key attributes are stored with the entity they describe. Site locality and setting attributes depend on the site; monitor attributes depend on the monitor; daily and annual measurements remain in their separate fact tables. State and county names are not duplicated because the codes identify those geographic units. These choices reduce update anomalies while preserving the source identifiers needed for traceability.
 
 ## 5. Database Setup and Loading
 
-The database was created as `aqs_pm25` in MySQL 8. The team executed the schema, loaded the prepared CSV files, and checked row counts and relationships. The dashboard connects to MySQL through PyMySQL and presents the results through a Flask application.
+The project database is `aqs_pm25` and uses MySQL 8. To reproduce the setup from the repository root, run:
 
-The setup included:
+```bash
+python3 scripts/prepare_aqs.py
+mysql --local-infile=1 -u YOUR_MYSQL_USER -p < database/aqs_pm25_schema.sql
+mysql --local-infile=1 -u YOUR_MYSQL_USER -p < data/normalized/generated/load_aqs.sql
+mysql -u YOUR_MYSQL_USER -p aqs_pm25 < database/validate_aqs.sql
+```
 
-1. MySQL database creation.
-2. Schema execution.
-3. CSV preparation and import.
-4. Data validation and row-count checks.
-5. Troubleshooting loading and connection issues.
+The preparation step creates the normalized CSV files and loader script from the preserved EPA ZIP files. The validation report records row counts, source-grain duplicate checks, metadata join checks, and the stable-monitor panel calculation. The dashboard uses Flask and PyMySQL to run SQL against MySQL when a page is requested. Local connection settings are supplied through `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`; credentials should not be committed to the repository.
 
 ## 6. SQL Analysis and Results
 
@@ -201,24 +196,24 @@ MySQL database → PyMySQL connection → Flask application → Chart visualizat
 
 | View | Title | Query Source | Main Insight |
 |---|---|---|---|
-| 01 | Stable-panel annual trend | [Member/query] | [Insight] |
-| 02 | Year-to-year change | [Member/query] | [Insight] |
-| 03 | Event-treatment comparison | [Member/query] | [Insight] |
-| 04 | Completeness distribution | [Member/query] | [Insight] |
-| 05 | Region or site-setting differences | [Member/query] | [Insight] |
-| 06 | Certification-filter comparison | [Member/query] | [Insight] |
-| 07 | Daily PM2.5 Readings by Month | Advanced Query 4 | Six months were above the annual average. |
-| 08 | Daily Extremes by Location | Advanced Query 3 | State 06 had the most extreme readings. |
+| 01 | Stable-Panel Annual PM2.5 Trend | Arin, Advanced Query 1: stable-panel trend | The 248-monitor panel average peaked at 8.666 µg/m³ in 2023, then fell to 7.430 µg/m³ in 2024. |
+| 02 | Highest Annual Monitor Readings | Arin, Advanced Query 2: top monitors by year | The highest-reading monitor varies by year; the selector compares the top 10 monitor-level annual means for each year. |
+| 03 | Average PM2.5 by Site Setting | Audrey, Basic Query 1: average by site setting | Urban and center-city sites had the highest overall averages, while rural sites had the lowest. |
+| 04 | Site-Setting Trends Over Time | Audrey, Advanced Query 2: site setting by year | Rural sites remained lower than urban and suburban sites across the six-year period. |
+| 05 | Daily PM2.5 Readings by Month | Yanyu, Advanced Query 4: monthly seasonal pattern | Six months were above the 2024 annual average of 7.631 µg/m³; July was highest at 9.445 µg/m³. |
+| 06 | Daily Extremes by Location | Yanyu, Advanced Query 3: daily extremes by state | State 06 had the most readings above the extreme threshold: 1,339 readings across 241 days. |
+| 07 | Exceptional-Event Impact by Year | Bao, Advanced Query 2: event impact by year; uses the view created by Advanced Query 1 | The largest average included-versus-excluded difference was 2.370 µg/m³ in 2020. |
+| 08 | Most Event-Sensitive Monitors | Bao, Advanced Query 3: top sensitive monitors; uses the view created by Advanced Query 1 | Monitor 244 had the largest saved monitor-level difference in 2020: 19.094 µg/m³. |
 
 ### 7.4 Dashboard Screenshots
 
-Insert screenshots of the final dashboard views here. The two completed views for this topic are View 07, Daily PM2.5 Readings by Month, and View 08, Daily Extremes by Location.
+Insert screenshots of the running dashboard showing all eight final views. Include at least one screenshot with the year selector changed to demonstrate interactivity. Keep the browser URL bar visible in the evidence screenshot. The dashboard is a local application, so document the local run instructions rather than presenting 127.0.0.1 as a public URL.
 
 ## 8. Conclusion and Future Work
 
 ### 8.1 Main Findings
 
-The analysis found a clear difference between months and locations. Six months were above the 2024 annual average of 7.631, with July having the highest monthly average. State 06 recorded the largest number of extreme readings, while several individual monitor-days had values far above their monitor-specific averages. These findings show how SQL aggregation and comparison methods can reveal both broad seasonal patterns and local extremes.
+The stable-panel analysis tracks the same 248 monitors that meet the project’s 75% observation-coverage threshold in every year from 2019 through 2024. Their equal-monitor annual average was 7.640 µg/m³ in 2019, peaked at 8.666 in 2023, and was 7.430 in 2024. In the exceptional-event comparison, the largest yearly average difference between included and excluded event treatments was 2.370 µg/m³ in 2020; the largest monitor-level difference in the saved results was 19.094 µg/m³ for monitor 244 in 2020. For 2024 daily observations, six months were above the annual average of 7.631 µg/m³, with July highest at 9.445 µg/m³. State 06 had the largest raw count of readings above the project-defined extreme threshold. These results describe monitor summaries and observed readings; unequal monitoring coverage means raw state counts are not a direct comparison of population exposure or overall state air quality.
 
 ### 8.2 Limitations
 
