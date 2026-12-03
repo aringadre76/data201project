@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Group 5 | PM2.5 Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <p class="eyebrow">DATA 201 · GROUP 5</p>
+            <h1>EPA PM2.5 Air Quality Dashboard</h1>
+            <p class="subtitle">Interactive analysis of EPA PM2.5 monitor readings across time, location, events, and daily conditions.</p>
+        </div>
+    </header>
+
+    <main class="container content">
+        {% if error %}
+        <section class="error-card">
+            <h2>Database connection error</h2>
+            <p>{{ error }}</p>
+            <p>Check the MySQL settings in the README, then reload the page.</p>
+        </section>
+        {% endif %}
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 05</p>
+                    <h2>Average PM2.5 by Site Setting</h2>
+                    <p class="question">
+                        How did average annual PM2.5 differ by site setting across 2019–2024?
+                    </p>
+                </div>
+                <span class="tag">Grouping + aggregation</span>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="siteSettingChart"></canvas>
+            </div>
+
+            <div class="insight">
+                <strong>Insight:</strong>
+                Urban and center-city sites had the highest overall average PM2.5,
+                while rural sites had the lowest.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 06</p>
+                    <h2>Site-Setting Trends Over Time</h2>
+                    <p class="question">
+                        How did average PM2.5 change by site setting from 2019 through 2024?
+                    </p>
+                </div>
+                <span class="tag">CTE-style comparative analysis</span>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="settingTrendChart"></canvas>
+            </div>
+
+            <div class="insight">
+                <strong>Insight:</strong>
+                Rural sites remained lower than urban and suburban sites across the
+                six-year period.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 07</p>
+                    <h2>Daily PM2.5 Readings by Month</h2>
+                    <p class="question">Which months had average daily PM2.5 above the 2024 annual average?</p>
+                </div>
+                <span class="tag">Subquery + aggregation</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+            <div class="insight">
+                <strong>Insight:</strong>
+                Six months were above the 2024 annual average. July had the highest monthly average.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 08</p>
+                    <h2>Daily Extremes by Location</h2>
+                    <p class="question">Which states recorded the most unusually high daily PM2.5 readings?</p>
+                </div>
+                <span class="tag">Join + derived subquery</span>
+            </div>
+            <div class="chart-wrap chart-wrap-tall">
+                <canvas id="extremesChart"></canvas>
+            </div>
+            <div class="insight">
+                <strong>Insight:</strong>
+                The chart ranks states by the number of daily readings above the national extreme threshold.
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">Data retrieved from MySQL through PyMySQL when the dashboard is requested.</div>
+    </footer>
+
+    <script>
+        const monthlyRows = {{ monthly_rows | tojson }};
+        const extremeRows = {{ extreme_rows | tojson }};
+        const siteSettingRows = {{ site_setting_rows | tojson }};
+        const settingTrendRows = {{ setting_trend_rows | tojson }};
+
+        const monthLabels = monthlyRows.map(row => row.month_name);
+        const monthlyValues = monthlyRows.map(row => Number(row.monthly_average_pm25));
+        const annualValues = monthlyRows.map(row => Number(row.annual_average_pm25));
+        const monthlyColors = monthlyRows.map(row =>
+            row.comparison === "Above annual average" ? "#2f7d6d" : "#b7c7c2"
+        );
+
+        new Chart(document.getElementById("monthlyChart"), {
+            type: "bar",
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        label: "Monthly average PM2.5",
+                        data: monthlyValues,
+                        backgroundColor: monthlyColors,
+                        borderColor: "#24594e",
+                        borderWidth: 1
+                    },
+                    {
+                        type: "line",
+                        label: "2024 annual average",
+                        data: annualValues,
+                        borderColor: "#d97941",
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: "Average PM2.5" } },
+                    x: { title: { display: true, text: "Month" } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById("extremesChart"), {
+            type: "bar",
+            data: {
+                labels: extremeRows.map(row => row.state_code),
+                datasets: [{
+                    label: "Extreme reading count",
+                    data: extremeRows.map(row => Number(row.extreme_reading_count)),
+                    backgroundColor: "#315f82",
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const row = extremeRows[context.dataIndex];
+                                return `Extreme days: ${row.extreme_days} | Max PM2.5: ${row.maximum_pm25}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true, title: { display: true, text: "Extreme reading count" } },
+                    y: { title: { display: true, text: "State code" } }
+                }
+            }
+        });
+
+            new Chart(document.getElementById("siteSettingChart"), {
+                type: "bar",
+                data: {
+                    labels: siteSettingRows.map(row => row.location_setting),
+                    datasets: [{
+                        label: "Average annual PM2.5",
+                        data: siteSettingRows.map(row => Number(row.average_annual_pm25)),
+                        backgroundColor: ["#315f82", "#2f7d6d", "#d97941"],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "Average PM2.5"
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Site setting"
+                            }
+                        }
+                    }
+                }
+            });
+
+            const trendYears = [...new Set(
+                settingTrendRows.map(row => row.summary_year)
+            )];
+
+            const settings = [...new Set(
+                settingTrendRows.map(row => row.location_setting)
+            )];
+
+            const colors = ["#315f82", "#2f7d6d", "#d97941"];
+
+            const trendDatasets = settings.map((setting, index) => ({
+                label: setting,
+                data: trendYears.map(year => {
+                    const match = settingTrendRows.find(row =>
+                        row.summary_year === year &&
+                        row.location_setting === setting
+                    );
+                    return match ? Number(match.setting_average_pm25) : null;
+                }),
+                borderColor: colors[index % colors.length],
+                backgroundColor: colors[index % colors.length],
+                tension: 0.2,
+                fill: false
+            }));
+
+            new Chart(document.getElementById("settingTrendChart"), {
+                type: "line",
+                data: {
+                    labels: trendYears,
+                    datasets: trendDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "Average PM2.5"
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Year"
+                            }
+                        }
+                    }
+                }
+            });
+    </script>
+</body>
+</html>
