@@ -55,21 +55,49 @@ The project uses daily PM2.5 observations together with monitor and site informa
 
 The analysis uses PM2.5 parameter code `88101`, 24-hour observations, non-null PM2.5 averages, and dates from January 1, 2024 through December 31, 2024. After filtering, 59,782 valid 24-hour readings were used in the monthly analyses. Records with null PM2.5 averages were excluded. The loading checks reported zero rows without events.
 
+
 ## 4. Schema and Normalization
 
-### 4.1 Database Structure
+### 4.1 ER/EER Diagram
 
-[Insert the ER/EER diagram here.]
+The database contains four main relational tables: `site`, `monitor`, `daily_observation`, and `annual_monitor_summary`.
 
-The main tables are `daily_observation`, `monitor`, and `site`. The `daily_observation` table stores measurements, `monitor` stores monitor and parameter information, and `site` stores geographic information. `daily_observation` connects to `monitor` through `monitor_id`, and `monitor` connects to `site` through `site_id`.
 
-### 4.2 Keys and Constraints
 
-Document the primary keys, foreign keys, and important constraints for each table.
+### 4.2 Primary Keys and Foreign Keys
 
-### 4.3 Normalization
+| Table | Primary Key | Foreign Key | Purpose |
+|---|---|---|---|
+| `site` | `site_id` | None | Identifies each monitoring site |
+| `monitor` | `monitor_id` | `site_id` → `site.site_id` | Connects each monitor to a site |
+| `daily_observation` | `daily_observation_id` | `monitor_id` → `monitor.monitor_id` | Stores daily PM2.5 observations |
+| `annual_monitor_summary` | `annual_summary_id` | `monitor_id` → `monitor.monitor_id` | Stores annual monitor summaries |
 
-Explain how the schema avoids repeated data and supports 1NF, 2NF, and 3NF. Mention any design decisions made to separate observations, monitors, sites, and lookup information.
+The site and monitor tables also preserve important EPA natural identifiers, including `(state_code, county_code, site_number)` for sites and `(site_id, parameter_code, poc)` for monitors.
+
+### 4.3 Constraints
+
+Primary keys prevent duplicate rows and uniquely identify each site, monitor, daily observation, and annual summary.
+
+Foreign key constraints maintain referential integrity between sites, monitors, and measurement records. Unique constraints preserve the original EPA identifiers for sites and monitors. Required identifiers and measurement fields are defined as `NOT NULL` where appropriate, while optional blank values from the EPA source are stored as SQL `NULL`.
+
+Daily observations and annual summaries are stored in separate tables because they have different time grains and summary definitions. They should not be joined using only `monitor_id` without additional date, year, standard, metric, and event filters.
+
+### 4.4 Normalization
+
+**First Normal Form (1NF):**  
+Each row represents one record and each column contains an individual value. Repeating site and monitor information is not stored in every observation row.
+
+**Second Normal Form (2NF):**  
+Site characteristics are stored in the `site` table, monitor characteristics are stored in the `monitor` table, and measurement values are stored in separate fact tables. This prevents partial dependencies and repeated descriptive data.
+
+**Third Normal Form (3NF):**  
+Each non-key attribute depends only on the key of its own table. Geographic attributes such as city, coordinates, land use, and location setting are stored at the site level, while monitor attributes are stored at the monitor level. Daily and annual measurement attributes remain in their respective fact tables.
+
+This normalized design reduces data redundancy, supports consistent updates, preserves referential integrity, and keeps daily and annual EPA data at their correct levels of detail.
+
+The complete schema is available in [`database/aqs_pm25_schema.sql`](../database/aqs_pm25_schema.sql), and the separate ERD file is available in [`database/AQS_PM25_ERD.md`](../database/AQS_PM25_ERD.md).
+
 
 ## 5. Database Setup and Loading
 
