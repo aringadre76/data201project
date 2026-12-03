@@ -56,10 +56,11 @@ The generated validation report records zero duplicate rows at the checked daily
 
 ## 4. Schema and Normalization
 
-### 4.1 ER/EER Diagram
+### 4.1 ER Diagram
 
-The normalized model uses `site` as the parent of `monitor`; `monitor` is the parent of both daily observations and annual monitor summaries. The daily and annual fact tables remain separate because they represent different time grains.
+The ER diagram shows the relationships among the four main tables in the normalized database. Each site can have multiple monitors, and each monitor can have multiple daily observations and annual summary records.
 
+![AQS PM2.5 Entity-Relationship Diagram](../database/AQS_PM25_ER_Diagram.png)
 
 
 ### 4.2 Primary Keys and Foreign Keys
@@ -146,7 +147,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Approach:** Compare daily readings with the extreme threshold of 13.251 and aggregate the results by state.
 - **Result:** State 06 had the most extreme readings, with 1,339 readings across 241 days. Its maximum PM2.5 was 127.600.
 - **Insight:** Extreme readings were concentrated in a small number of states, although monitoring coverage differs by state.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced3_daily_extremes_by_state.png) and Dashboard View 08.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced3_daily_extremes_by_state.png) and Dashboard View 06.
 
 #### Advanced Query 4 — Monthly Seasonal Pattern
 
@@ -154,7 +155,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Approach:** Calculate the annual average in a subquery, group readings by month, and compare monthly averages using `CASE`.
 - **Result:** The annual average was 7.631. January, June, July, August, October, and December were above average. July was highest at 9.445.
 - **Insight:** PM2.5 levels varied across months, showing a clear seasonal pattern.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced4_monthly_seasonal_pattern.png) and Dashboard View 07.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced4_monthly_seasonal_pattern.png) and Dashboard View 05.
 
 #### Advanced Query 5 — Monitor-specific Daily Outliers
 
@@ -239,7 +240,7 @@ The team used AI tools for brainstorming, SQL explanation, debugging support, an
 
 ## 10. Appendix
 
-Include:
+[Include:
 
 - Full SQL files
 - Query result screenshots
@@ -248,4 +249,14 @@ Include:
 - Validation results
 - Dashboard code or selected code snippets
 - GitHub contribution evidence
-- Additional charts and tables
+- Additional charts and tables]
+
+The following supporting materials are available in the project repository:
+
+- **Appendix A. SQL query files:** `queries/arin_gadre/`, `queries/audrey_wu/`, `queries/bao_nguyen/`, and `queries/yanyu_zhu/final_queries/`
+- **Appendix B. Database schema and ERD:** `database/aqs_pm25_schema.sql` and `database/AQS_PM25_ERD.md`
+- **Appendix C. Data preparation and validation:** `scripts/prepare_aqs.py`, `database/validate_aqs.sql`, and `data/normalized/generated/validation_report.json`
+- **Appendix D. Query result evidence:** saved query result screenshots and CSV files in the relevant member folders
+- **Appendix E. Dashboard source files:** `dashboard/app.py`, `dashboard/templates/dashboard.html`, `dashboard/static/style.css`, and `dashboard/README.md`
+- **Appendix F. Index and query-plan evidence:** include the final index definitions and actual `EXPLAIN` or `EXPLAIN ANALYZE` output when available
+- **Appendix G. Team contribution evidence:** GitHub commit history or project-board screenshots
