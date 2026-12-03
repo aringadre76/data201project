@@ -20,9 +20,12 @@ WITH eligible_monitor_year AS (
     FROM eligible_monitor_year
     GROUP BY monitor_id
     HAVING COUNT(*) = 6
+       AND COUNT(DISTINCT summary_year) = 6
        AND MIN(summary_year) = 2019
        AND MAX(summary_year) = 2024
+       AND COUNT(observation_percent) = 6
        AND MIN(observation_percent) >= 75
+       AND COUNT(arithmetic_mean) = 6
 ), stable_panel_by_year AS (
     SELECT
         e.summary_year,
