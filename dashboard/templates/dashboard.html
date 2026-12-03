@@ -163,6 +163,91 @@
             </div>
         </section>
 
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 09</p>
+                    <h2>Exceptional-Event Impact by Year</h2>
+                    <p class="question">
+                        How did including exceptional-event data change average annual PM2.5 by year?
+                    </p>
+                </div>
+                <span class="tag">View + aggregation</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="eventImpactChart"></canvas>
+            </div>
+            <div class="insight">
+                <strong>Interpretation:</strong>
+                Events Included and Events Excluded are EPA event-treatment categories;
+                the difference is a monitor-summary sensitivity measure, not a causal estimate.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 10</p>
+                    <h2>Most Event-Sensitive Monitors</h2>
+                    <p class="question">
+                        Which monitors had the largest difference between event-included and event-excluded means?
+                    </p>
+                </div>
+                <label class="year-filter" for="eventSensitivityYear">
+                    Year
+                    <select id="eventSensitivityYear"></select>
+                </label>
+            </div>
+            <div class="chart-wrap chart-wrap-tall">
+                <canvas id="topSensitiveChart"></canvas>
+            </div>
+            <div class="insight">
+                <strong>Ranking:</strong>
+                monitors are ranked using the absolute difference between event-included and event-excluded annual means.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 11</p>
+                    <h2>Monitor-Level Event Comparison</h2>
+                    <p class="question">
+                        How do the four event-treatment summaries compare for each monitor-year?
+                    </p>
+                </div>
+                <span class="tag">Conditional aggregation view</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Monitor</th>
+                            <th>Year</th>
+                            <th>Included</th>
+                            <th>Excluded</th>
+                            <th>Concurred Excluded</th>
+                            <th>Difference</th>
+                            <th>Exceptional Days</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in event_sensitivity_rows %}
+                        <tr>
+                            <td>{{ row.monitor_id }}</td>
+                            <td>{{ row.summary_year }}</td>
+                            <td>{{ row.mean_events_included }}</td>
+                            <td>{{ row.mean_events_excluded }}</td>
+                            <td>{{ row.mean_concurred_excluded }}</td>
+                            <td>{{ row.included_minus_excluded }}</td>
+                            <td>{{ row.exceptional_days_included }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     </main>
 
     <footer>
@@ -176,6 +261,9 @@
         const settingTrendRows = {{ setting_trend_rows | tojson }};
         const stablePanelRows = {{ stable_panel_rows | tojson }};
         const topMonitorRows = {{ top_monitor_rows | tojson }};
+        const eventSensitivityRows = {{ event_sensitivity_rows | default([], true) | tojson }};
+        const eventImpactRows = {{ event_impact_by_year_rows | default(event_impact_rows, true) | default([], true) | tojson }};
+        const topSensitiveRows = {{ top_sensitive_monitor_rows | default(top_sensitive_monitors_rows, true) | default([], true) | tojson }};
 
         new Chart(document.getElementById("stablePanelChart"), {
             type: "line",
@@ -433,6 +521,109 @@
                     }
                 }
             });
+
+            new Chart(document.getElementById("eventImpactChart"), {
+                type: "line",
+                data: {
+                    labels: eventImpactRows.map(row => row.summary_year),
+                    datasets: [
+                        {
+                            label: "Events Included",
+                            data: eventImpactRows.map(row => Number(row.avg_mean_events_included)),
+                            borderColor: "#d97941",
+                            backgroundColor: "rgba(217, 121, 65, .14)",
+                            tension: 0.2,
+                            fill: true
+                        },
+                        {
+                            label: "Events Excluded",
+                            data: eventImpactRows.map(row => Number(row.avg_mean_events_excluded)),
+                            borderColor: "#315f82",
+                            backgroundColor: "rgba(49, 95, 130, .12)",
+                            tension: 0.2,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: { display: true, text: "Average annual PM2.5 (µg/m³)" }
+                        },
+                        x: { title: { display: true, text: "Year" } }
+                    }
+                }
+            });
+
+            const eventYears = [...new Set(
+                topSensitiveRows.map(row => Number(row.summary_year))
+            )].sort((a, b) => a - b);
+            const eventYearSelect = document.getElementById("eventSensitivityYear");
+
+            eventYears.forEach(year => {
+                const option = document.createElement("option");
+                option.value = year;
+                option.textContent = year;
+                eventYearSelect.appendChild(option);
+            });
+
+            const eventRowsForYear = year => topSensitiveRows
+                .filter(row => Number(row.summary_year) === Number(year))
+                .sort((a, b) => Number(a.sensitivity_rank) - Number(b.sensitivity_rank));
+
+            const topSensitiveChart = new Chart(document.getElementById("topSensitiveChart"), {
+                type: "bar",
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: "Included minus Excluded (µg/m³)",
+                        data: [],
+                        backgroundColor: "#2f7d6d",
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const row = eventRowsForYear(eventYearSelect.value)[context.dataIndex];
+                                    return `Rank ${row.sensitivity_rank} · Exceptional days: ${row.exceptional_days_included}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: "PM2.5 difference (µg/m³)" }
+                        },
+                        y: { title: { display: true, text: "Monitor" } }
+                    }
+                }
+            });
+
+            function updateEventSensitivityChart() {
+                const rows = eventRowsForYear(eventYearSelect.value);
+                topSensitiveChart.data.labels = rows.map(row => `Monitor ${row.monitor_id}`);
+                topSensitiveChart.data.datasets[0].data = rows.map(
+                    row => Number(row.included_minus_excluded)
+                );
+                topSensitiveChart.update();
+            }
+
+            if (eventYears.length > 0) {
+                eventYearSelect.value = eventYears[eventYears.length - 1];
+                eventYearSelect.addEventListener("change", updateEventSensitivityChart);
+                updateEventSensitivityChart();
+            }
     </script>
 </body>
 </html>

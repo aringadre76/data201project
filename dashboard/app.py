@@ -226,6 +226,24 @@ WHERE concentration_rank <= 10
 ORDER BY summary_year, concentration_rank, monitor_id;
 """
 
+EVENT_SENSITIVITY_QUERY = """
+SELECT *
+FROM event_sensitivity
+ORDER BY summary_year, included_minus_excluded DESC;
+"""
+
+EVENT_IMPACT_BY_YEAR_QUERY = """
+SELECT *
+FROM event_impact_by_year
+ORDER BY summary_year;
+"""
+
+TOP_SENSITIVITY_MONITORS_QUERY = """
+SELECT *
+FROM top_sensitive_monitors
+ORDER BY summary_year, sensitivity_rank;
+"""
+
 def run_query(sql):
     connection = get_connection()
     try:
@@ -249,6 +267,9 @@ def dashboard():
             {row["summary_year"] for row in top_monitor_rows},
             reverse=True,
         )
+        event_sensitivity_rows = run_query(EVENT_SENSITIVITY_QUERY)
+        event_impact_rows = run_query(EVENT_IMPACT_BY_YEAR_QUERY)
+        top_sensitive_monitors_rows = run_query(TOP_SENSITIVITY_MONITORS_QUERY)
 
         return render_template(
             "dashboard.html",
@@ -259,6 +280,9 @@ def dashboard():
             stable_panel_rows=stable_panel_rows,
             top_monitor_rows=top_monitor_rows,
             top_monitor_years=top_monitor_years,
+            event_sensitivity_rows=event_sensitivity_rows,
+            event_impact_rows=event_impact_rows,
+            top_sensitive_monitors_rows=top_sensitive_monitors_rows,
             error=None,
         )
     except Exception as exc:
@@ -271,6 +295,9 @@ def dashboard():
             stable_panel_rows=[],
             top_monitor_rows=[],
             top_monitor_years=[],
+            event_sensitivity_rows=[],
+            event_impact_rows=[],
+            top_sensitive_monitors_rows=[],
             error=str(exc),
         ), 500
 

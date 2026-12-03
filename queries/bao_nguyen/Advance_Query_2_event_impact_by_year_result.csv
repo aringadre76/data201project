@@ -1,0 +1,7 @@
+summary_year,comparable_monitor_count,avg_mean_events_included,avg_mean_events_excluded,avg_mean_concurred_excluded,avg_mean_no_events,avg_difference_included_excluded,stddev_difference_included_excluded,avg_percent_change
+2019,10,9.305,8.243,9.305,NULL,1.062,1.509,12.99
+2020,53,10.996,8.626,10.890,NULL,2.370,3.363,30.41
+2021,25,10.130,8.463,10.130,NULL,1.667,1.725,25.05
+2022,33,9.524,8.122,9.524,NULL,1.402,1.651,18.00
+2023,77,9.446,8.413,9.399,NULL,1.033,0.586,12.50
+2024,22,8.772,7.809,8.772,NULL,0.962,1.076,14.42
