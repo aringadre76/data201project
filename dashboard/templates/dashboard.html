@@ -28,6 +28,62 @@
         <section class="card">
             <div class="section-heading">
                 <div>
+                    <p class="section-number">VIEW 01</p>
+                    <h2>Stable-Panel Annual PM2.5 Trend</h2>
+                    <p class="question">
+                        How did average annual PM2.5 change among the same well-covered monitors from 2019–2024?
+                    </p>
+                </div>
+                <span class="tag">CTEs + LAG window function</span>
+            </div>
+
+            <div class="chart-wrap">
+                <canvas id="stablePanelChart"></canvas>
+            </div>
+
+            <div class="insight">
+                <strong>Comparison set:</strong>
+                {% if stable_panel_rows %}
+                the same {{ stable_panel_rows[0].stable_monitor_count }} monitors qualify in every year, each with at least 75% observation coverage.
+                {% else %}
+                a monitor must appear in all six years and meet the 75% observation-coverage threshold.
+                {% endif %}
+                Each monitor receives equal weight; this is not a population-weighted exposure estimate.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <p class="section-number">VIEW 02</p>
+                    <h2>Highest Annual Monitor Readings</h2>
+                    <p class="question">
+                        Which monitor locations had the highest annual PM2.5 means in each year?
+                    </p>
+                </div>
+                <label class="year-filter" for="topMonitorYear">
+                    Year
+                    <select id="topMonitorYear" {% if not top_monitor_years %}disabled{% endif %}>
+                        {% for year in top_monitor_years %}
+                        <option value="{{ year }}" {% if loop.first %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+
+            <div class="chart-wrap chart-wrap-tall">
+                <canvas id="topMonitorsChart"></canvas>
+            </div>
+
+            <div class="insight">
+                <strong>How to read it:</strong>
+                bars rank monitor-level annual means for the selected year. Site codes identify monitoring locations; they do not represent individual exposure.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
                     <p class="section-number">VIEW 05</p>
                     <h2>Average PM2.5 by Site Setting</h2>
                     <p class="question">
@@ -118,6 +174,104 @@
         const extremeRows = {{ extreme_rows | tojson }};
         const siteSettingRows = {{ site_setting_rows | tojson }};
         const settingTrendRows = {{ setting_trend_rows | tojson }};
+        const stablePanelRows = {{ stable_panel_rows | tojson }};
+        const topMonitorRows = {{ top_monitor_rows | tojson }};
+
+        new Chart(document.getElementById("stablePanelChart"), {
+            type: "line",
+            data: {
+                labels: stablePanelRows.map(row => row.summary_year),
+                datasets: [{
+                    label: "Equal-monitor annual mean",
+                    data: stablePanelRows.map(row => Number(row.panel_average_annual_mean)),
+                    borderColor: "#2f7d6d",
+                    backgroundColor: "rgba(47, 125, 109, .14)",
+                    pointBackgroundColor: "#2f7d6d",
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    tension: 0.18,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const row = stablePanelRows[context.dataIndex];
+                                const change = row.change_from_prior_year;
+                                return [
+                                    `Stable monitors: ${row.stable_monitor_count}`,
+                                    change === null ? "Year-over-year change: n/a" : `Year-over-year change: ${Number(change).toFixed(3)} µg/m³`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: "Annual mean PM2.5 (µg/m³)" }
+                    },
+                    x: { title: { display: true, text: "Year" } }
+                }
+            }
+        });
+
+        const topMonitorYearSelect = document.getElementById("topMonitorYear");
+        const selectedTopMonitorRows = year => topMonitorRows.filter(
+            row => Number(row.summary_year) === Number(year)
+        );
+        const topMonitorChart = new Chart(document.getElementById("topMonitorsChart"), {
+            type: "bar",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Annual mean PM2.5 (µg/m³)",
+                    data: [],
+                    backgroundColor: [],
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const row = selectedTopMonitorRows(topMonitorYearSelect.value)[context.dataIndex];
+                                return `Rank ${row.concentration_rank} · Monitor ${row.monitor_id} · County ${row.county_code} · POC ${row.poc}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: { display: true, text: "Annual mean PM2.5 (µg/m³)" }
+                    },
+                    y: { reverse: true, title: { display: true, text: "State · site number" } }
+                }
+            }
+        });
+
+        function updateTopMonitorChart() {
+            const rows = selectedTopMonitorRows(topMonitorYearSelect.value);
+            topMonitorChart.data.labels = rows.map(row => `${row.state_code} · ${row.site_number}`);
+            topMonitorChart.data.datasets[0].data = rows.map(row => Number(row.arithmetic_mean));
+            topMonitorChart.data.datasets[0].backgroundColor = rows.map(
+                row => Number(row.concentration_rank) === 1 ? "#d97941" : "#315f82"
+            );
+            topMonitorChart.update();
+        }
+
+        topMonitorYearSelect.addEventListener("change", updateTopMonitorChart);
+        updateTopMonitorChart();
 
         const monthLabels = monthlyRows.map(row => row.month_name);
         const monthlyValues = monthlyRows.map(row => Number(row.monthly_average_pm25));

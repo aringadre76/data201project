@@ -141,6 +141,91 @@ GROUP BY a.summary_year, s.location_setting
 ORDER BY a.summary_year, setting_average_pm25 DESC;
 """
 
+STABLE_PANEL_QUERY = """
+WITH eligible_monitor_year AS (
+    SELECT
+        a.monitor_id,
+        a.summary_year,
+        a.arithmetic_mean,
+        a.observation_percent
+    FROM annual_monitor_summary AS a
+    JOIN monitor AS m ON m.monitor_id = a.monitor_id
+    WHERE m.parameter_code = '88101'
+      AND a.pollutant_standard = 'PM25 24-hour 2012'
+      AND a.metric_used = 'Daily Mean'
+      AND a.sample_duration = '24 HOUR'
+      AND a.event_type = 'No Events'
+), stable_monitors AS (
+    SELECT monitor_id
+    FROM eligible_monitor_year
+    GROUP BY monitor_id
+    HAVING COUNT(*) = 6
+       AND COUNT(DISTINCT summary_year) = 6
+       AND MIN(summary_year) = 2019
+       AND MAX(summary_year) = 2024
+       AND COUNT(observation_percent) = 6
+       AND MIN(observation_percent) >= 75
+       AND COUNT(arithmetic_mean) = 6
+), stable_panel_by_year AS (
+    SELECT
+        e.summary_year,
+        AVG(e.arithmetic_mean) AS panel_average_annual_mean,
+        COUNT(*) AS stable_monitor_count
+    FROM eligible_monitor_year AS e
+    JOIN stable_monitors AS s ON s.monitor_id = e.monitor_id
+    GROUP BY e.summary_year
+)
+SELECT
+    summary_year,
+    stable_monitor_count,
+    ROUND(panel_average_annual_mean, 3) AS panel_average_annual_mean,
+    ROUND(
+        panel_average_annual_mean
+        - LAG(panel_average_annual_mean) OVER (ORDER BY summary_year),
+        3
+    ) AS change_from_prior_year
+FROM stable_panel_by_year
+ORDER BY summary_year;
+"""
+
+TOP_MONITORS_QUERY = """
+WITH ranked_monitors AS (
+    SELECT
+        a.summary_year,
+        m.monitor_id,
+        s.state_code,
+        s.county_code,
+        s.site_number,
+        m.poc,
+        a.arithmetic_mean,
+        DENSE_RANK() OVER (
+            PARTITION BY a.summary_year
+            ORDER BY a.arithmetic_mean DESC
+        ) AS concentration_rank
+    FROM annual_monitor_summary AS a
+    JOIN monitor AS m ON m.monitor_id = a.monitor_id
+    JOIN site AS s ON s.site_id = m.site_id
+    WHERE m.parameter_code = '88101'
+      AND a.pollutant_standard = 'PM25 24-hour 2012'
+      AND a.metric_used = 'Daily Mean'
+      AND a.sample_duration = '24 HOUR'
+      AND a.event_type = 'No Events'
+      AND a.arithmetic_mean IS NOT NULL
+)
+SELECT
+    summary_year,
+    monitor_id,
+    state_code,
+    county_code,
+    site_number,
+    poc,
+    ROUND(arithmetic_mean, 3) AS arithmetic_mean,
+    concentration_rank
+FROM ranked_monitors
+WHERE concentration_rank <= 10
+ORDER BY summary_year, concentration_rank, monitor_id;
+"""
+
 def run_query(sql):
     connection = get_connection()
     try:
@@ -158,6 +243,12 @@ def dashboard():
         extreme_rows = run_query(EXTREMES_QUERY)
         site_setting_rows = run_query(SITE_SETTING_QUERY)
         setting_trend_rows = run_query(SETTING_TREND_QUERY)
+        stable_panel_rows = run_query(STABLE_PANEL_QUERY)
+        top_monitor_rows = run_query(TOP_MONITORS_QUERY)
+        top_monitor_years = sorted(
+            {row["summary_year"] for row in top_monitor_rows},
+            reverse=True,
+        )
 
         return render_template(
             "dashboard.html",
@@ -165,6 +256,9 @@ def dashboard():
             extreme_rows=extreme_rows,
             site_setting_rows=site_setting_rows,
             setting_trend_rows=setting_trend_rows,
+            stable_panel_rows=stable_panel_rows,
+            top_monitor_rows=top_monitor_rows,
+            top_monitor_years=top_monitor_years,
             error=None,
         )
     except Exception as exc:
@@ -174,6 +268,9 @@ def dashboard():
             extreme_rows=[],
             site_setting_rows=[],
             setting_trend_rows=[],
+            stable_panel_rows=[],
+            top_monitor_rows=[],
+            top_monitor_years=[],
             error=str(exc),
         ), 500
 
