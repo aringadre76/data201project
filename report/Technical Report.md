@@ -85,8 +85,77 @@ The setup included:
 
 ## 6. SQL Analysis and Results
 
-Each query includes the question, SQL approach, result, insight, and visualization.
+Each query is summarized by its question, approach, result, insight, and visualization. Full SQL files and result screenshots are stored in each member's query folder.
 
+### 6.1 Multi-year Trends at Stable Monitors — Arin Gadre
+
+[Add Arin's seven query summaries here.]
+
+### 6.2 Exceptional-event Sensitivity — Bao Nguyen
+
+[Add Bao's seven query summaries here.]
+
+### 6.3 Geographic and Site-setting Differences — Audrey Wu
+
+[Add Audrey's seven query summaries here.]
+
+### 6.4 Daily Extremes and Seasonal Patterns — Yanyu Zhu
+
+#### Basic Query 1 — Monthly Reading Coverage
+
+- **Question:** How many valid PM2.5 readings and monitors were recorded in each month of 2024?
+- **Approach:** Filter 2024 24-hour readings, join monitor data, and group by month.
+- **Result:** There were 59,782 valid readings. March had the most readings with 5,372, while February had the fewest with 4,575.
+- **Insight:** Monthly reading coverage and monitor counts were relatively stable throughout the year.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic1_monthly_reading_coverage.png)
+
+#### Basic Query 2 — Highest Daily PM2.5 Readings
+
+- **Question:** Which monitor-days had the highest daily PM2.5 readings?
+- **Approach:** Filter valid daily readings, join location information, and sort by PM2.5 in descending order.
+- **Result:** The highest reading was 237.300 on June 30, 2024, at monitor 50 in Fairbanks, Alaska.
+- **Insight:** The highest daily values were concentrated in a small number of monitor-days and locations.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic2_highest_daily_pm25.png)
+
+#### Advanced Query 3 — Daily Extremes by State
+
+- **Question:** Which states recorded the greatest number of unusually high daily PM2.5 readings?
+- **Approach:** Compare daily readings with the extreme threshold of 13.251 and aggregate the results by state.
+- **Result:** State 06 had the most extreme readings, with 1,339 readings across 241 days. Its maximum PM2.5 was 127.600.
+- **Insight:** Extreme readings were concentrated in a small number of states, although monitoring coverage differs by state.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced3_daily_extremes_by_state.png) and Dashboard View 08.
+
+#### Advanced Query 4 — Monthly Seasonal Pattern
+
+- **Question:** Which months had average daily PM2.5 above the 2024 annual average?
+- **Approach:** Calculate the annual average in a subquery, group readings by month, and compare monthly averages using `CASE`.
+- **Result:** The annual average was 7.631. January, June, July, August, October, and December were above average. July was highest at 9.445.
+- **Insight:** PM2.5 levels varied across months, showing a clear seasonal pattern.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced4_monthly_seasonal_pattern.png) and Dashboard View 07.
+
+#### Advanced Query 5 — Monitor-specific Daily Outliers
+
+- **Question:** Which monitor-days were most unusual compared with each monitor's typical readings?
+- **Approach:** Calculate each monitor's average and standard deviation, then rank daily observations using an outlier score.
+- **Result:** The highest outlier was 76.900 in Albuquerque at monitor 1423, with a score of approximately 15.11. The next highest was 237.300 in Fairbanks, with a score of approximately 14.92.
+- **Insight:** Standardized scores identify unusually high readings relative to each monitor's normal behavior.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced5_monitor_daily_outliers.png)
+
+#### Advanced Query 6 — Top States by Monthly Average
+
+- **Question:** Which states had the highest average daily PM2.5 in each month?
+- **Approach:** Calculate monthly state averages, rank states within each month using `ROW_NUMBER()`, and return the top three states.
+- **Result:** State 02 ranked first in January with an average of 18.722 and in June with 20.745. State 16 ranked first in July with 15.503.
+- **Insight:** The state with the highest monthly average changed across the year.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced6_top_states_by_month.png)
+
+#### Advanced Query 7 — Extreme-reading Share by State
+
+- **Question:** Which states had the highest percentage of readings above the extreme threshold?
+- **Approach:** Use conditional aggregation to compare extreme readings with each state's total readings.
+- **Result:** State 06 had the highest extreme-reading share at 23.54%, followed by state 02 at 19.97% and state 16 at 19.88%.
+- **Insight:** Percentages provide a relative comparison that is different from ranking states by raw extreme-reading counts.
+- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced7_extreme_share_by_state.png)
 
 
 
