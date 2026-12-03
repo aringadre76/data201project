@@ -1,7 +1,6 @@
 USE aqs_pm25;
 
 -- Advanced 1: Which states are above or below the national annual average?
--- Presentation candidate: CTEs and comparative analysis.
 WITH filtered_annual AS (
     SELECT a.summary_year, s.state_code, a.arithmetic_mean
     FROM annual_monitor_summary AS a
