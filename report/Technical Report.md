@@ -213,8 +213,11 @@ The following screenshots show the eight interactive dashboard views.
 #### View 01 — Stable-Panel Annual PM2.5 Trend
 ![View 01 dashboard screenshot](../dashboard/dashboard_screenshots/view1.png)
 
-#### View 02 — Highest Annual Monitor Readings
+#### View 02 — Highest Annual Monitor Readings/switch years
 ![View 02 dashboard screenshot](../dashboard/dashboard_screenshots/view2.png)
+
+![View 02 with 2022 selected](../dashboard/dashboard_screenshots/view2-2.png)
+
 
 #### View 03 — Average PM2.5 by Site Setting
 ![View 03 dashboard screenshot](../dashboard/dashboard_screenshots/view3.png)
@@ -231,8 +234,9 @@ The following screenshots show the eight interactive dashboard views.
 #### View 07 — Exceptional-Event Impact by Year
 ![View 07 dashboard screenshot](../dashboard/dashboard_screenshots/view7.png)
 
-#### View 08 — Most Event-Sensitive Monitors
+#### View 08 — Most Event-Sensitive Monitors/switch years
 ![View 08 dashboard screenshot](../dashboard/dashboard_screenshots/view8.png)
+![View 08 with 2020 selected](../dashboard/dashboard_screenshots/view8-2.png)
 
 ## 8. Conclusion and Future Work
 
