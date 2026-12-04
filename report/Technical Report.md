@@ -60,7 +60,7 @@ The generated validation report records zero duplicate rows at the checked daily
 
 The ER diagram shows the relationships among the four main tables in the normalized database. Each site can have multiple monitors, and each monitor can have multiple daily observations and annual summary records.
 
-![AQS PM2.5 Entity-Relationship Diagram](../database/ER-diagram.png)
+![AQS PM2.5 ER Diagram](../database/mermaid-ER-diagram.png)
 
 
 ### 4.2 Primary Keys and Foreign Keys
