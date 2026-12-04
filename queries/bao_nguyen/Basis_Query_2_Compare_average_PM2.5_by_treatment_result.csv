@@ -1,0 +1,25 @@
+summary_year,event_type,monitor_count,average_pm25,average_exceptional_data_count
+2019,"Concurred Events Excluded",18,9.781,45.50
+2019,"Events Included",21,8.858,45.52
+2019,"Events Excluded",10,8.243,0.00
+2019,"No Events",738,7.547,0.00
+2020,"Concurred Events Excluded",61,10.757,17.26
+2020,"Events Included",65,10.480,18.26
+2020,"Events Excluded",53,8.626,0.00
+2020,"No Events",629,7.958,0.00
+2021,"Concurred Events Excluded",33,10.285,31.52
+2021,"Events Included",37,9.726,32.54
+2021,"Events Excluded",25,8.463,0.00
+2021,"No Events",608,8.320,0.00
+2022,"Concurred Events Excluded",42,9.568,27.64
+2022,"Events Included",46,9.204,30.41
+2022,"Events Excluded",33,8.122,0.00
+2022,"No Events",550,7.504,0.00
+2023,"Concurred Events Excluded",86,9.548,15.21
+2023,"Events Included",90,9.398,17.08
+2023,"No Events",473,8.468,0.00
+2023,"Events Excluded",77,8.413,0.00
+2024,"Concurred Events Excluded",30,8.762,34.87
+2024,"Events Included",33,8.389,35.30
+2024,"Events Excluded",22,7.809,0.00
+2024,"No Events",501,7.366,0.00

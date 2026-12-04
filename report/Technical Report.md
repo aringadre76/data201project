@@ -119,7 +119,68 @@ Each query is summarized by its question, approach, result, insight, and visuali
 
 ### 6.2 Exceptional-event Sensitivity — Bao Nguyen
 
-[Add Bao's seven query summaries here.]
+#### Basic Query 1 — Annual Records by Event Treatment
+
+- **Question:** How many annual PM2.5 summaries and monitors are available for each event-treatment category by year?
+- **Approach:** Filter the annual summaries to comparable PM2.5 records, group by `summary_year` and `event_type`, and count rows and distinct monitors.
+- **Result:** `No Events` was the largest category in every year, with 738 records in 2019, 629 in 2020, 608 in 2021, 550 in 2022, 473 in 2023, and 501 in 2024. The event-specific categories contained substantially fewer records.
+- **Insight:** Most selected annual summaries use the `No Events` treatment, while event-included and event-excluded comparisons are available for a smaller set of monitor-years. This difference in coverage is important when interpreting later comparisons.
+- **SQL:** `basic_1_event_treatment_counts.sql`
+
+#### Basic Query 2 — Average PM2.5 by Event Treatment
+
+- **Question:** What was the average annual PM2.5 concentration under each event-treatment category?
+- **Approach:** Filter comparable annual summaries, group by year and event treatment, and calculate the average arithmetic mean and average exceptional-data count.
+- **Result:** In 2020, the average was 10.480 µg/m³ for `Events Included`, 8.626 µg/m³ for `Events Excluded`, and 7.958 µg/m³ for `No Events`. In 2024, the corresponding averages were 8.389, 7.809, and 7.366 µg/m³.
+- **Insight:** Event-included averages were generally higher than event-excluded and no-event averages. However, the categories do not contain the same number of monitor summaries, so the results should be treated as descriptive comparisons rather than a balanced experiment.
+- **SQL:** `basic_2_average_by_event_treatment.sql`
+
+#### Advanced Query 1 — Monitor-Level Event Sensitivity
+
+- **Question:** How do annual PM2.5 means compare when exceptional events are included versus excluded for the same monitor and year?
+- **Approach:** Create the `event_sensitivity` view using conditional aggregation. `CASE` expressions place event-treatment values into separate columns, and the query calculates `mean_events_included - mean_events_excluded` for each monitor-year. The `HAVING` clause keeps only comparisons with valid values for both treatments.
+- **Result:** The view returned 220 monitor-year comparisons from 2019 through 2024. The largest difference was monitor 244 in 2020: 32.614 µg/m³ with events included versus 13.520 µg/m³ with events excluded, a difference of 19.094 µg/m³.
+- **Insight:** Exceptional-event treatment affected monitors differently. Most differences were positive, but the size of the difference varied substantially across monitor locations and years.
+- **SQL:** `Advance_Query_1_event_sensitivity.sql`
+- **Result:** `Advance_Query_1_event_sensitivity_result.csv`
+- **Dashboard:** Source view for Views 07 and 08.
+
+#### Advanced Query 2 — Event Impact by Year
+
+- **Question:** How large was the average exceptional-event impact in each year?
+- **Approach:** Reuse the `event_sensitivity` view, group monitor-level differences by year, and calculate the average difference, standard deviation, comparable-monitor count, and average percentage change.
+- **Result:** The average included-versus-excluded difference was 1.062 µg/m³ in 2019, 2.370 in 2020, 1.667 in 2021, 1.402 in 2022, 1.033 in 2023, and 0.962 in 2024. The largest average percentage change occurred in 2020 at 30.41%.
+- **Insight:** 2020 had the strongest overall event-treatment sensitivity. Its standard deviation was also the highest at 3.363, showing that the effect varied widely across monitors. The number of comparable monitors differed by year, so this is not a balanced-panel comparison.
+- **SQL:** `Advance_Query_2_event_impact_by_year.sql`
+- **Result:** `Advance_Query_2_event_impact_by_year_result.csv`
+- **Dashboard:** View 07 — Exceptional-Event Impact by Year.
+
+#### Advanced Query 3 — Top Event-Sensitive Monitors
+
+- **Question:** Which monitors were most sensitive to exceptional-event treatment in each year?
+- **Approach:** Join the `event_sensitivity` view to `monitor` and `site`, then use `ROW_NUMBER()` with `PARTITION BY summary_year` to rank monitors by the absolute included-versus-excluded difference. The query returns the top ten monitors per year.
+- **Result:** The query returned 60 rows: ten monitors for each year. The largest ranked difference was monitor 244 in 2020 at 19.094 µg/m³. The top-ranked differences were 4.402 in 2019, 19.094 in 2020, 6.702 in 2021, 5.892 in 2022, 2.913 in 2023, and 3.526 in 2024.
+- **Insight:** The most sensitive monitor changed across years. Exceptional-event sensitivity was concentrated in particular monitor-years rather than being uniform across all locations.
+- **SQL:** `Advance_Query_3_top_sensitive_monitors.sql`
+- **Result:** `Advance_Query_3_top_sensitive_monitors_result.csv`
+- **Dashboard:** View 08 — Most Event-Sensitive Monitors.
+
+#### Advanced Query 4 — Event Impact on Means, Percentiles, and Maximums
+
+- **Question:** Does exceptional-event treatment affect only the annual mean, or does it also affect high-end measures such as the 95th percentile and maximum value?
+- **Approach:** Use a CTE and conditional aggregation to place included and excluded values for `arithmetic_mean`, `percentile_95`, and `first_max_value` into separate columns. The final query calculates the difference for each measure.
+- **Result:** The query produced 220 complete monitor-year comparisons. The largest mean difference was 19.094 µg/m³ for monitor 244 in 2020. The largest 95th-percentile difference was 120.000 µg/m³ for monitor 220 in 2020, and the largest first-maximum difference was 417.100 µg/m³ for monitor 244 in 2020.
+- **Insight:** Exceptional-event treatment can affect multiple parts of the annual distribution, not only the arithmetic mean. The large percentile and maximum differences show that event treatment can have an especially strong effect on high-end readings.
+- **SQL:** `advanced_4_event_impact_metrics.sql`
+
+#### Advanced Query 5 — Event Sensitivity by Site Setting
+
+- **Question:** Which site settings showed the greatest average sensitivity to exceptional-event treatment in each year?
+- **Approach:** Join the `event_sensitivity` view to the monitor and site tables, group the differences by year and `location_setting`, and use `DENSE_RANK()` to rank site settings within each year.
+- **Result:** In 2020, urban and center-city sites had the largest average difference at 3.069 µg/m³. In 2024, rural sites had the largest average difference at 2.287 µg/m³, but this result was based on only three comparable monitors. In 2023, urban and center-city sites ranked highest at 1.113 µg/m³.
+- **Insight:** The site setting with the greatest event sensitivity changed across years. Results based on very small groups, such as the 2024 rural comparison, should be interpreted cautiously because a few monitors can strongly affect the average.
+- **SQL:** `advanced_5_event_sensitivity_by_setting.sql`
+
 
 ### 6.3 Geographic and Site-setting Differences — Audrey Wu
 
