@@ -141,7 +141,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Insight:** The highest daily values were concentrated in a small number of monitor-days and locations.
 - **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic2_highest_daily_pm25.png)
 
-#### Advanced Query 3 — Daily Extremes by State
+#### Advanced Query 1 — Daily Extremes by State
 
 - **Question:** Which states recorded the greatest number of unusually high daily PM2.5 readings?
 - **Approach:** Compare daily readings with the extreme threshold of 13.251 and aggregate the results by state.
@@ -149,7 +149,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Insight:** Extreme readings were concentrated in a small number of states, although monitoring coverage differs by state.
 - **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced3_daily_extremes_by_state.png) and Dashboard View 06.
 
-#### Advanced Query 4 — Monthly Seasonal Pattern
+#### Advanced Query 2 — Monthly Seasonal Pattern
 
 - **Question:** Which months had average daily PM2.5 above the 2024 annual average?
 - **Approach:** Calculate the annual average in a subquery, group readings by month, and compare monthly averages using `CASE`.
@@ -157,7 +157,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Insight:** PM2.5 levels varied across months, showing a clear seasonal pattern.
 - **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced4_monthly_seasonal_pattern.png) and Dashboard View 05.
 
-#### Advanced Query 5 — Monitor-specific Daily Outliers
+#### Advanced Query 3 — Monitor-specific Daily Outliers
 
 - **Question:** Which monitor-days were most unusual compared with each monitor's typical readings?
 - **Approach:** Calculate each monitor's average and standard deviation, then rank daily observations using an outlier score.
@@ -165,7 +165,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Insight:** Standardized scores identify unusually high readings relative to each monitor's normal behavior.
 - **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced5_monitor_daily_outliers.png)
 
-#### Advanced Query 6 — Top States by Monthly Average
+#### Advanced Query 4 — Top States by Monthly Average
 
 - **Question:** Which states had the highest average daily PM2.5 in each month?
 - **Approach:** Calculate monthly state averages, rank states within each month using `ROW_NUMBER()`, and return the top three states.
@@ -173,7 +173,7 @@ Each query is summarized by its question, approach, result, insight, and visuali
 - **Insight:** The state with the highest monthly average changed across the year.
 - **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced6_top_states_by_month.png)
 
-#### Advanced Query 7 — Extreme-reading Share by State
+#### Advanced Query 5 — Extreme-reading Share by State
 
 - **Question:** Which states had the highest percentage of readings above the extreme threshold?
 - **Approach:** Use conditional aggregation to compare extreme readings with each state's total readings.
@@ -208,7 +208,31 @@ MySQL database → PyMySQL connection → Flask application → Chart visualizat
 
 ### 7.4 Dashboard Screenshots
 
-Insert screenshots of the running dashboard showing all eight final views. Include at least one screenshot with the year selector changed to demonstrate interactivity. Keep the browser URL bar visible in the evidence screenshot. The dashboard is a local application, so document the local run instructions rather than presenting 127.0.0.1 as a public URL.
+The following screenshots show the eight interactive dashboard views.
+
+#### View 01 — Stable-Panel Annual PM2.5 Trend
+![View 01 dashboard screenshot](../dashboard/dashboard_screenshots/view1.png)
+
+#### View 02 — Highest Annual Monitor Readings
+![View 02 dashboard screenshot](../dashboard/dashboard_screenshots/view2.png)
+
+#### View 03 — Average PM2.5 by Site Setting
+![View 03 dashboard screenshot](../dashboard/dashboard_screenshots/view3.png)
+
+#### View 04 — Site-Setting Trends Over Time
+![View 04 dashboard screenshot](../dashboard/dashboard_screenshots/view4.png)
+
+#### View 05 — Daily PM2.5 Readings by Month
+![View 05 dashboard screenshot](../dashboard/dashboard_screenshots/view5.png)
+
+#### View 06 — Daily Extremes by Location
+![View 06 dashboard screenshot](../dashboard/dashboard_screenshots/view6.png)
+
+#### View 07 — Exceptional-Event Impact by Year
+![View 07 dashboard screenshot](../dashboard/dashboard_screenshots/view7.png)
+
+#### View 08 — Most Event-Sensitive Monitors
+![View 08 dashboard screenshot](../dashboard/dashboard_screenshots/view8.png)
 
 ## 8. Conclusion and Future Work
 
