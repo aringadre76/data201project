@@ -18,6 +18,8 @@ This project analyzes U.S. Environmental Protection Agency Air Quality System (E
 
 PM2.5 is fine particulate matter with a diameter of 2.5 micrometers or smaller. It is an important air-quality indicator because high concentrations may affect human health and environmental conditions. Examining daily extremes and seasonal patterns helps identify when and where unusually high readings occur.
 
+Although EPA AQS provides extensive PM2.5 measurements, comparing trends, event treatment, geographic differences, and daily extremes requires combining multiple related tables and applying consistent filters. This project addresses that challenge by organizing the data in a normalized database and connecting the SQL analysis to an interactive dashboard.
+
 ### 2.2 Research Question
 
 How do PM2.5 levels vary across time, location, site setting, and exceptional-event treatment in EPA AQS data? The project examines annual summaries from 2019–2024 and daily observations from 2024.
