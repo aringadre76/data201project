@@ -74,6 +74,7 @@ The project uses EPA AQS AirData for PM2.5 (parameter code \texttt{\small 88101}
 \texttt{\small annual\allowbreak\_monitor\allowbreak\_summary} & Annual summaries, 2019–2024 & 108,962 & 38 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \smallskip\noindent Source: \href{https://aqs.epa.gov/aqsweb/airdata/download_files.html}{EPA AQS AirData} (EPA, n.d.-a, n.d.-b). The original source ZIP files and checksums are preserved in \path{data/raw/}.\par
@@ -106,6 +107,7 @@ The ER diagram was authored in Mermaid (Mermaid Contributors, n.d.) and shows th
 \texttt{\small annual\allowbreak\_monitor\allowbreak\_summary} & \texttt{\small annual\allowbreak\_summary\allowbreak\_id} & \texttt{\small monitor\allowbreak\_id} → \texttt{\small monitor.monitor\allowbreak\_id} & Stores annual monitor summaries \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 The site table preserves the EPA natural key \texttt{\small (state\allowbreak\_code, county\allowbreak\_code, site\allowbreak\_number)}. The monitor table has a unique key \texttt{\small (site\allowbreak\_id, parameter\allowbreak\_code, poc)}; \texttt{\small site\allowbreak\_id} links to that source-identified site, so this key maps to the monitor's EPA identity at that location.
@@ -148,6 +150,7 @@ Indexed date filter & range & \texttt{\small ix\allowbreak\_daily\allowbreak\_da
 Same filter with daily indexes ignored & ALL & none & 737,665 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 The indexed plan counts daily observations dated January 1–7, 2024. The comparison plan uses \texttt{\small IGNORE INDEX (ix\allowbreak\_daily\allowbreak\_date, ix\allowbreak\_daily\allowbreak\_monitor\allowbreak\_date, ix\allowbreak\_daily\allowbreak\_event)} to show the optimizer estimate without those access paths.
@@ -178,6 +181,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 501 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} The number of matching summaries varies by year, so a year-to-year comparison of all available monitors can also reflect changes in which monitors have eligible records.\par
@@ -202,6 +206,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 501 & 7.366 & 15.086 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} Both annual measures reached their highest averages in 2023 and declined in 2024. These are averages of available monitor summaries, not population-weighted exposure estimates, and the number of summaries differs by year.\par
@@ -226,6 +231,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 248 & 7.430 & -1.237 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} Across the same 248 monitors, the average rose and fell over the period, peaking in 2023 before dropping in 2024 to slightly below its 2019 level. This describes the recorded trend but does not explain its cause.\par
@@ -256,6 +262,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 179 & 06 & 15.670 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} The monitor with the highest annual mean is not the same every year, and the top value fluctuates rather than following a steady trend.\par
@@ -280,6 +287,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 501 & 219 & 7.366 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} Because the arithmetic mean is sensitive to high readings, the number of monitors above it need not equal the number below it.\par
@@ -304,6 +312,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 501 & 7.366 & 87.4 & 365 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} The view keeps the comparison filters in one reusable place and makes coverage and completeness visible alongside concentration summaries. The changing row counts still matter when interpreting differences between years.\par
@@ -328,6 +337,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 248 & 7.430 & -4.210 to +6.169 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} Monitors did not all move with the panel average. The spread shows substantial site-to-site variation, so the panel average summarizes the shared trend but not every monitor's local pattern.\par
@@ -353,6 +363,7 @@ Complete SQL listings appear in Appendix A; query results and interpretations ap
 2024 & 501 & 33 & 22 & 30 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \end{itemize}
@@ -381,6 +392,7 @@ Each value is the summary-row count; the distinct-monitor count matched it in ev
 2024 & 8.389 & 7.809 & 8.762 & 7.366 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \end{itemize}
@@ -400,6 +412,7 @@ Each cell below shows distinct monitor count / average exceptional-data count.
 2024 & 33 / 35.30 & 22 / 0.00 & 30 / 34.87 & 501 / 0.00 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 Result data: \href{https://github.com/aringadre76/data201project/blob/main/queries/bao_nguyen/Basis_Query_2_Compare_average_PM2.5_by_treatment_result.csv}{CSV export}.
@@ -428,6 +441,7 @@ Result data: \href{https://github.com/aringadre76/data201project/blob/main/queri
 \textbf{Total} & \textbf{220} \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \end{itemize}
@@ -458,6 +472,7 @@ The largest difference was monitor 244 in 2020: 32.614 µg/m³ with events inclu
 2024 & 22 & 8.772 & 7.809 & 0.962 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \end{itemize}
@@ -488,6 +503,7 @@ The largest average percentage change occurred in 2020 at 30.41\%.
 2024 & 649 & 16 & 3.526 & 18 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} The most sensitive monitor changed across years. Exceptional-event sensitivity was concentrated in particular monitor-years rather than being uniform across all locations.\par
@@ -511,6 +527,7 @@ Annual mean & 19.094 µg/m³ & Monitor 244, 2020 \\
 First maximum value & 417.100 µg/m³ & Monitor 244, 2020 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \end{itemize}
@@ -539,6 +556,7 @@ Result data: \href{https://github.com/aringadre76/data201project/blob/main/queri
 2024 & Rural & 2.287 & 3 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \end{itemize}
@@ -769,6 +787,7 @@ November & 06 & 467 & 10.749 \\
 December & 06 & 458 & 20.170 \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \item \textbf{Insight:} The state with the highest monthly average varied across the year. The saved screenshot shows the first eight months; this table includes the leading state for all 12 months.\par
@@ -862,6 +881,7 @@ MySQL database → PyMySQL connection → Flask application → Chart.js visuali
 08 & Most Event-Sensitive Monitors & Bao, Advanced Query 3: top sensitive monitors; uses the view created by Advanced Query 1 & Monitor 244 had the largest saved monitor-level difference in 2020: 19.094 µg/m³. \\
 \bottomrule
 \end{tabularx}
+\vspace{5pt}
 \normalsize
 
 \subsection*{7.4 Dashboard Screenshots}\addcontentsline{toc}{subsection}{7.4 Dashboard Screenshots}
