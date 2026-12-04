@@ -121,7 +121,70 @@ Each query is summarized by its question, approach, result, insight, and visuali
 
 ### 6.3 Geographic and Site-setting Differences — Audrey Wu
 
-[Add Audrey's seven query summaries here.]
+#### Basic Query 1 — Average PM2.5 by Site Setting
+
+- **Question:** How do annual PM2.5 averages differ between urban, suburban, and rural monitoring sites?
+- **Approach:** Join `annual_monitor_summary` to `monitor` and `site`, filter comparable PM2.5 records, group by `location_setting`, and calculate the average PM2.5.
+- **Result:** Urban and center-city sites averaged 8.022 µg/m³, suburban sites averaged 7.966 µg/m³, and rural sites averaged 6.895 µg/m³.
+- **Insight:** Urban and center-city sites had the highest overall average, while rural sites had the lowest. These results describe monitoring locations and are not population-weighted exposure estimates.
+- **SQL:** [`basic_1_average_by_site_setting.sql`](../queries/audrey_wu/basic_1_average_by_site_setting.sql)
+- **Result:** [`basic_1_average_by_site_setting.png`](../queries/audrey_wu/audrey_query_results/basic_1_average_by_site_setting.png)
+- **Dashboard:** View 03 — Average PM2.5 by Site Setting.
+
+#### Basic Query 2 — Average PM2.5 by State
+
+- **Question:** Which states or areas had the highest and lowest average annual PM2.5?
+- **Approach:** Join annual summaries to monitor and site tables, group the filtered records by state code, and calculate the average annual PM2.5.
+- **Result:** State 06 had the highest average at 10.013 µg/m³. State 15 had the lowest average at 3.425 µg/m³.
+- **Insight:** Average PM2.5 differed across states and areas, although the number and location of monitors varied.
+- **SQL:** [`basic_2_average_by_state.sql`](../queries/audrey_wu/basic_2_average_by_state.sql)
+- **Results:** [`basic_2_average_by_state_1.png`](../queries/audrey_wu/audrey_query_results/basic_2_average_by_state_1.png), [`basic_2_average_by_state_2.png`](../queries/audrey_wu/audrey_query_results/basic_2_average_by_state_2.png)
+
+#### Advanced Query 1 — State versus National Average
+
+- **Question:** Which states were above or below the national annual average each year?
+- **Approach:** Use CTEs to calculate state-year averages and national yearly averages, then calculate each state’s difference from the national average.
+- **Result:** The largest positive difference occurred in Oregon in 2020, which was 6.230 µg/m³ above the national average. Other high state averages included Alaska in 2019, California in 2021 and 2022, Washington, DC in 2023, and Texas in 2024.
+- **Insight:** State-level averages varied considerably from the national average across years. These differences show geographic variation but do not establish causation.
+- **SQL:** [`advanced_1_state_vs_national_average.sql`](../queries/audrey_wu/advanced_1_state_vs_national_average.sql)
+- **Results:** [`advanced_1_state_vs_national_average_1.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_1.png), [`advanced_1_state_vs_national_average_2.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_2.png), [`advanced_1_state_vs_national_average_3.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_3.png), [`advanced_1_state_vs_national_average_4.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_4.png), [`advanced_1_state_vs_national_average_5.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_5.png), [`advanced_1_state_vs_national_average_6.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_6.png), [`advanced_1_state_vs_national_average_7.png`](../queries/audrey_wu/audrey_query_results/advanced_1_state_vs_national_average_7.png)
+
+#### Advanced Query 2 — Site-setting Averages by Year
+
+- **Question:** How did annual PM2.5 averages change over time for urban, suburban, and rural sites?
+- **Approach:** Filter comparable annual PM2.5 records, group them by year and site setting, and calculate the average for each group.
+- **Result:** Rural sites remained lowest in every year. Urban and center-city sites reached 8.678 µg/m³ in 2023, suburban sites reached 8.599 µg/m³ in 2023, and rural sites reached their highest value in 2023 at 7.382 µg/m³.
+- **Insight:** Site-setting differences persisted throughout 2019–2024, with rural monitoring locations generally reporting lower averages than urban and suburban locations.
+- **SQL:** [`advanced_2_site_setting_by_year.sql`](../queries/audrey_wu/advanced_2_site_setting_by_year.sql)
+- **Result:** [`advanced_2_site_setting_by_year.png`](../queries/audrey_wu/audrey_query_results/advanced_2_site_setting_by_year.png)
+- **Dashboard:** View 04 — Site-setting Trends Over Time.
+
+#### Advanced Query 3 — Highest State or Area Each Year
+
+- **Question:** Which state or area had the highest average annual PM2.5 each year from 2019 through 2024?
+- **Approach:** Use three CTEs: `filtered_annual` selects comparable records, `state_year_averages` calculates state-year averages, and `yearly_maximums` identifies the maximum average for each year.
+- **Result:** Alaska ranked highest in 2019 at 10.700 µg/m³, Oregon in 2020 at 14.188, California in 2021 and 2022 at 10.942 and 9.609, Washington, DC in 2023 at 10.092, and Texas in 2024 at 9.862.
+- **Insight:** The highest-average state or area changed across years. These are averages from monitoring locations, not population-weighted exposure estimates or evidence of causation.
+- **SQL:** [`advanced_3_highest_state_each_year.sql`](../queries/audrey_wu/advanced_3_highest_state_each_year.sql)
+- **Result:** [`advanced_3_highest_state_each_year.png`](../queries/audrey_wu/audrey_query_results/advanced_3_highest_state_each_year.png)
+
+#### Advanced Query 4 — Site-setting Change from 2019 to 2024
+
+- **Question:** Which site setting changed the most between 2019 and 2024?
+- **Approach:** Use CTEs to calculate separate 2019 and 2024 averages for each site setting, then calculate absolute and percentage changes.
+- **Result:** Rural sites had the largest decrease, falling by 0.305 µg/m³, or 4.50%. Urban and center-city sites decreased by 0.196 µg/m³, while suburban sites decreased by 0.125 µg/m³.
+- **Insight:** All three site-setting categories decreased between 2019 and 2024, with the largest percentage decrease occurring among rural sites.
+- **SQL:** [`advanced_4_site_setting_change.sql`](../queries/audrey_wu/advanced_4_site_setting_change.sql)
+- **Result:** [`advanced_4_site_setting_change.png`](../queries/audrey_wu/audrey_query_results/advanced_4_site_setting_change.png)
+
+#### Advanced Query 5 — Highest Site Setting within Each State
+
+- **Question:** Which site setting had the highest average PM2.5 within each state or area?
+- **Approach:** Use CTEs to calculate averages by state and site setting, find the maximum setting average within each state, and return the setting with the highest value.
+- **Result:** Urban and center-city sites were the highest setting in most states and areas. The highest state-setting combination was urban and center-city sites in Oregon, with an average of 10.766 µg/m³.
+- **Insight:** The site setting associated with the highest average differed across states, but urban and center-city locations were most frequently the highest category.
+- **SQL:** [`advanced_5_state_setting_comparison.sql`](../queries/audrey_wu/advanced_5_state_setting_comparison.sql)
+- **Results:** [`advanced_5_state_setting_comparison_1.png`](../queries/audrey_wu/audrey_query_results/advanced_5_state_setting_comparison_1.png), [`advanced_5_state_setting_comparison_2.png`](../queries/audrey_wu/audrey_query_results/advanced_5_state_setting_comparison_2.png)
 
 ### 6.4 Daily Extremes and Seasonal Patterns — Yanyu Zhu
 
