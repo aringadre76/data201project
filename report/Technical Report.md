@@ -10,7 +10,13 @@
 
 ## 1. Abstract
 
-This project analyzes U.S. Environmental Protection Agency Air Quality System (EPA AQS) PM2.5 data (parameter code 88101) using a normalized MySQL database and an interactive Flask dashboard. The dataset combines 2024 daily observations with annual monitor summaries from 2019 through 2024, linked to site and monitor metadata. The database contains 1,181 sites, 2,445 monitors, 740,924 daily observations, and 108,962 annual summary records. The team examined four topics: multi-year trends at stable monitors, exceptional-event sensitivity, geographic and site-setting differences, and daily extremes and seasonal patterns. SQL techniques include multi-table joins, aggregation, subqueries, CTEs, views, and window functions. For the daily analysis, 59,782 valid 24-hour observations were used; six months were above the 2024 annual average of 7.631 µg/m³, and July had the highest monthly average at 9.445 µg/m³. State code 06 had the largest count of readings above the project’s extreme threshold, with 1,339 readings across 241 days. The dashboard presents eight SQL-driven visualizations, two for each member. Monitor readings describe conditions at monitoring locations; they are not population-weighted exposure estimates and do not establish causation.
+This project analyzes U.S. Environmental Protection Agency Air Quality System (EPA AQS) PM2.5 data using a normalized MySQL database and an interactive Flask dashboard. The dataset contains 2024 daily observations and annual monitor summaries from 2019 through 2024, connected to site and monitor metadata. The database includes 1,181 sites, 2,445 monitors, 740,924 daily observations, and 108,962 annual summary records.
+
+The project examines four related questions: how PM2.5 changed at stable monitors over time, how exceptional-event treatment affects results, how averages differ across states and site settings, and when and where unusually high daily readings occurred. The team used relational joins, aggregation, subqueries, common table expressions, views, and window functions. Data preparation included filtering for PM2.5 parameter code 88101, preserving source-defined grains, converting blank source values to SQL `NULL`, and validating duplicate and metadata-join conditions. Daily and annual facts were analyzed separately because they represent different source grains.
+
+The stable-monitor analysis followed 248 monitors that met the project’s 75% observation-coverage requirement in every year from 2019 through 2024. Their equal-monitor average peaked at 8.666 µg/m³ in 2023 before decreasing to 7.430 µg/m³ in 2024. For daily 2024 analysis, 59,782 valid 24-hour observations were used. Six months exceeded the annual average of 7.631 µg/m³, and July had the highest monthly average at 9.445 µg/m³. State 06 had the largest raw count of readings above the project’s extreme threshold.
+
+The dashboard presents eight SQL-driven visualizations. These findings describe measurements at EPA monitoring locations; they are not population-weighted exposure estimates and do not establish causation.
 
 ## 2. Introduction
 
@@ -20,14 +26,15 @@ PM2.5 is fine particulate matter with a diameter of 2.5 micrometers or smaller. 
 
 ### 2.2 Research Question
 
-Our project investigates daily PM2.5 extremes and seasonal patterns in 2024 EPA monitoring data.
+Our project investigates multi-year PM2.5 trends, exceptional-event sensitivity, geographic and site-setting differences, and daily extremes and seasonal patterns using EPA monitoring data from 2019 through 2024.
 
 ### 2.3 Project Goals
 
-- Identify monthly and seasonal patterns in daily PM2.5 readings.
-- Identify locations with unusually high PM2.5 readings.
-- Compare groups of monitors, states, or sites using SQL-derived measures.
-- Present the results in a dashboard that is easy to interpret.
+- Analyze multi-year PM2.5 trends at stable monitoring locations.
+- Evaluate how exceptional-event treatment affects PM2.5 summaries.
+- Compare PM2.5 averages across states and site settings.
+- Identify daily extremes and seasonal patterns in 2024.
+- Present the results in an interactive SQL-driven dashboard.
 
 
 ## 3. Dataset and Data Processing
@@ -83,7 +90,7 @@ Foreign key constraints maintain referential integrity between sites, monitors, 
 Daily observations and annual summaries are stored in separate tables because they have different time grains and summary definitions. They should not be joined using only `monitor_id` without additional date, year, standard, metric, and event filters.
 
 
-### 4.4: Normalization
+### 4.4 Normalization
 
 First Normal Form (1NF):
 Each column stores one value per row. Rows have a primary key, and semicolon-separated source fields that are outside this project's scope are not stored as multi-value lists in the relational tables.
