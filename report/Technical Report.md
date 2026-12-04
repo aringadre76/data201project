@@ -383,11 +383,14 @@ Possible extensions include adding multiple years, using population-weighted mea
 
 ### 9.1 References
 
-- EPA/AQS dataset: https://aqs.epa.gov/aqsweb/airdata/download_files.html
-- MySQL documentation
-- Flask documentation
-- PyMySQL documentation
-- Other sources used by the team
+- U.S. Environmental Protection Agency. “AirData: Pre-Generated Data Files.” https://aqs.epa.gov/aqsweb/airdata/download_files.html
+- U.S. Environmental Protection Agency. “AirData Download Files Documentation.” https://aqs.epa.gov/aqsweb/airdata/FileFormats.html
+- Oracle. “MySQL 8.0 Reference Manual.” https://dev.mysql.com/doc/refman/8.0/en/
+- Pallets Projects. “Flask Documentation.” https://flask.palletsprojects.com/en/stable/
+- PyMySQL Contributors. “PyMySQL Documentation.” https://pymysql.readthedocs.io/en/latest/
+- Chart.js Contributors. “Chart.js Documentation.” https://www.chartjs.org/docs/latest/
+- Mermaid Contributors. “Entity Relationship Diagram Documentation.” https://mermaid.js.org/syntax/entityRelationshipDiagram.html
+
 
 ### 9.2 AI Use Acknowledgement
 
