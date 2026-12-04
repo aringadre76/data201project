@@ -15,7 +15,7 @@ The database rows have one value per column and one record per row. The EPA moni
 
 ## 2NF
 
-Site and monitor properties are separated from facts. A site description depends on the complete site identifier, and monitor characteristics depend on the complete monitor identifier. Daily and annual measurements are kept in separate fact tables because they have different time grains and summary definitions. Surrogate primary keys are used for the two fact tables because source-grain fields can be blank; the source-grain components and exact filters remain available for analytical selection.
+Site and monitor properties are stored separately from measurement facts. Site attributes are identified by the complete natural key `(state_code, county_code, site_number)`. Monitor uniqueness is enforced by `(site_id, parameter_code, poc)`, where `site_id` references that source-identified site. This avoids assigning a site or monitor attribute based on only part of its identifier. Daily and annual measurements are kept in separate fact tables because they have different time grains and summary definitions. The fact tables use surrogate primary keys because some source-grain fields can be blank; their source-grain components remain available for analytical selection.
 
 ## 3NF
 
@@ -25,4 +25,4 @@ Site and monitor properties are separated from facts. A site description depends
 - The scale definition is omitted where it is functionally dependent on measurement scale. File extraction dates are provenance for the source files, not attributes of the site/monitor entities.
 - Observation summaries, annual standards, event handling, and completeness values remain with their respective fact rows. Do not join daily and annual fact tables by monitor alone.
 
-The site and monitor tables retain source natural identifiers as unique constraints alongside surrogate integer primary keys. This makes foreign-key joins compact while preserving source-level traceability.
+The site and monitor tables retain source natural identifiers as unique constraints alongside surrogate integer primary keys. This makes foreign-key joins compact while preserving source-level traceability. The fact tables use surrogate primary keys, but their source-grain combinations are not declared as unique constraints in the schema. The preparation validation checks for duplicate candidate keys; the current generated validation report records zero daily duplicates and zero annual duplicates in each year. This is a data validation result, not a uniqueness guarantee enforced by the database.
