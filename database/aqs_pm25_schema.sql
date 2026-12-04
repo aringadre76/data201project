@@ -73,9 +73,6 @@ CREATE TABLE IF NOT EXISTS daily_observation (
   method_code INT UNSIGNED NULL,
   date_of_last_change DATE NULL,
   PRIMARY KEY (daily_observation_id),
-  KEY ix_daily_date (date_local),
-  KEY ix_daily_monitor_date (monitor_id, date_local),
-  KEY ix_daily_event (event_type, date_local),
   CONSTRAINT fk_daily_monitor
     FOREIGN KEY (monitor_id) REFERENCES monitor (monitor_id)
 ) ENGINE=InnoDB;
@@ -120,8 +117,6 @@ CREATE TABLE IF NOT EXISTS annual_monitor_summary (
   percentile_10 DECIMAL(14,7) NULL,
   date_of_last_change DATE NULL,
   PRIMARY KEY (annual_summary_id),
-  KEY ix_annual_year_standard_metric (summary_year, pollutant_standard, metric_used),
-  KEY ix_annual_monitor_year (monitor_id, summary_year),
   CONSTRAINT fk_annual_monitor
     FOREIGN KEY (monitor_id) REFERENCES monitor (monitor_id)
 ) ENGINE=InnoDB;

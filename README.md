@@ -24,8 +24,9 @@ Requires Python 3 and MySQL 8. From the repo root:
 
 1. `python3 scripts/prepare_aqs.py`
 2. `mysql --local-infile=1 -u YOUR_MYSQL_USER -p < database/aqs_pm25_schema.sql`
-3. `mysql --local-infile=1 -u YOUR_MYSQL_USER -p < data/normalized/generated/load_aqs.sql`
-4. `mysql -u YOUR_MYSQL_USER -p aqs_pm25 < database/validate_aqs.sql`
+3. `mysql --local-infile=1 -u YOUR_MYSQL_USER -p < database/load_aqs.sql`
+4. `mysql -u YOUR_MYSQL_USER -p aqs_pm25 < database/indexes.sql`
+5. `mysql -u YOUR_MYSQL_USER -p aqs_pm25 < database/validate_aqs.sql`
 
 Preparation checks keys and metadata joins, then writes normalized CSVs and a validation report. Generated files are ignored and can be recreated from the tracked ZIPs. Keep credentials out of the repo.
 
