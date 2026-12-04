@@ -72,11 +72,11 @@ The ER diagram shows the relationships among the four main tables in the normali
 | `daily_observation` | `daily_observation_id` | `monitor_id` → `monitor.monitor_id` | Stores daily PM2.5 observations |
 | `annual_monitor_summary` | `annual_summary_id` | `monitor_id` → `monitor.monitor_id` | Stores annual monitor summaries |
 
-The site and monitor tables also preserve important EPA natural identifiers, including `(state_code, county_code, site_number)` for sites and `(site_id, parameter_code, poc)` for monitors.
+The site table preserves the EPA natural key `(state_code, county_code, site_number)`. The monitor table has a unique key `(site_id, parameter_code, poc)`; `site_id` links to that source-identified site, so this key maps to the monitor's EPA identity at that location.
 
 ### 4.3 Constraints
 
-Primary keys prevent duplicate rows and uniquely identify each site, monitor, daily observation, and annual summary.
+Primary keys uniquely identify each site, monitor, daily observation, and annual summary row. They do not by themselves prevent duplicate fact records with different surrogate IDs. The preparation validation checks duplicate daily and annual records at their source-defined grains; the current data has zero duplicates at those grains.
 
 Foreign key constraints maintain referential integrity between sites, monitors, and measurement records. Unique constraints preserve the original EPA identifiers for sites and monitors. Required identifiers and measurement fields are defined as `NOT NULL` where appropriate, while optional blank values from the EPA source are stored as SQL `NULL`.
 
@@ -86,13 +86,13 @@ Daily observations and annual summaries are stored in separate tables because th
 ### 4.4: Normalization
 
 First Normal Form (1NF):
-Each stored field contains a single value, and each row represents one site, monitor, daily observation, or annual summary. The semicolon-separated source fields that are not needed for this project are not stored as repeating lists in the relational tables.
+Each column stores one value per row. Rows have a primary key, and semicolon-separated source fields that are outside this project's scope are not stored as multi-value lists in the relational tables.
 
 Second Normal Form (2NF):
-The tables use single-column surrogate primary keys. Site descriptions are stored with site_id, monitor characteristics with monitor_id, and measurement attributes with their respective fact-row keys. This prevents site and monitor descriptions from being repeated in every measurement row. The source natural keys are retained as unique constraints: (state_code, county_code, site_number) for sites and (site_id, parameter_code, poc) for monitors.
+The site table retains the complete source natural key (state_code, county_code, site_number). Monitor uniqueness is enforced by (site_id, parameter_code, poc), where site_id identifies the source site. Descriptive attributes are associated with those complete identifiers, rather than with only part of a composite identifier. The fact tables use single-column surrogate primary keys; their source-defined grains are monitor + date + duration + standard + event + method for daily rows, and monitor + year + duration + standard + metric + event + method for annual rows. The current data passes duplicate checks at those grains, but the fact-table grain combinations are not declared as unique constraints in the schema.
 
 Third Normal Form (3NF):
-Non-key attributes are stored with the entity they describe. Site locality and setting attributes depend on the site; monitor attributes depend on the monitor; daily and annual measurements remain in their separate fact tables. State and county names are not duplicated because the codes identify those geographic units. These choices reduce update anomalies while preserving the source identifiers needed for traceability.
+Descriptive attributes are stored with the entity they describe: site locality and setting with site, monitor characteristics with monitor, and measurement statistics with their daily or annual fact row. The fact tables remain separate because their time grains and summary definitions differ. State and county names are not stored as repeated attributes; the state and county codes on the site identify the geographic area. These choices reduce repeated data and update anomalies while retaining source identifiers for traceability.
 
 ## 5. Database Setup and Loading
 
