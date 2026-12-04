@@ -84,7 +84,7 @@
         <section class="card">
             <div class="section-heading">
                 <div>
-                    <p class="section-number">VIEW 05</p>
+                    <p class="section-number">VIEW 03</p>
                     <h2>Average PM2.5 by Site Setting</h2>
                     <p class="question">
                         How did average annual PM2.5 differ by site setting across 2019–2024?
@@ -107,7 +107,7 @@
         <section class="card">
             <div class="section-heading">
                 <div>
-                    <p class="section-number">VIEW 06</p>
+                    <p class="section-number">VIEW 04</p>
                     <h2>Site-Setting Trends Over Time</h2>
                     <p class="question">
                         How did average PM2.5 change by site setting from 2019 through 2024?
@@ -130,7 +130,7 @@
         <section class="card">
             <div class="section-heading">
                 <div>
-                    <p class="section-number">VIEW 07</p>
+                    <p class="section-number">VIEW 05</p>
                     <h2>Daily PM2.5 Readings by Month</h2>
                     <p class="question">Which months had average daily PM2.5 above the 2024 annual average?</p>
                 </div>
@@ -148,7 +148,7 @@
         <section class="card">
             <div class="section-heading">
                 <div>
-                    <p class="section-number">VIEW 08</p>
+                    <p class="section-number">VIEW 06</p>
                     <h2>Daily Extremes by Location</h2>
                     <p class="question">Which states recorded the most unusually high daily PM2.5 readings?</p>
                 </div>
@@ -166,7 +166,7 @@
         <section class="card">
             <div class="section-heading">
                 <div>
-                    <p class="section-number">VIEW 09</p>
+                    <p class="section-number">VIEW 07</p>
                     <h2>Exceptional-Event Impact by Year</h2>
                     <p class="question">
                         How did including exceptional-event data change average annual PM2.5 by year?
@@ -187,7 +187,7 @@
         <section class="card">
             <div class="section-heading">
                 <div>
-                    <p class="section-number">VIEW 10</p>
+                    <p class="section-number">VIEW 08</p>
                     <h2>Most Event-Sensitive Monitors</h2>
                     <p class="question">
                         Which monitors had the largest difference between event-included and event-excluded means?
@@ -204,47 +204,6 @@
             <div class="insight">
                 <strong>Ranking:</strong>
                 monitors are ranked using the absolute difference between event-included and event-excluded annual means.
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="section-heading">
-                <div>
-                    <p class="section-number">VIEW 11</p>
-                    <h2>Monitor-Level Event Comparison</h2>
-                    <p class="question">
-                        How do the four event-treatment summaries compare for each monitor-year?
-                    </p>
-                </div>
-                <span class="tag">Conditional aggregation view</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Monitor</th>
-                            <th>Year</th>
-                            <th>Included</th>
-                            <th>Excluded</th>
-                            <th>Concurred Excluded</th>
-                            <th>Difference</th>
-                            <th>Exceptional Days</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in event_sensitivity_rows %}
-                        <tr>
-                            <td>{{ row.monitor_id }}</td>
-                            <td>{{ row.summary_year }}</td>
-                            <td>{{ row.mean_events_included }}</td>
-                            <td>{{ row.mean_events_excluded }}</td>
-                            <td>{{ row.mean_concurred_excluded }}</td>
-                            <td>{{ row.included_minus_excluded }}</td>
-                            <td>{{ row.exceptional_days_included }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
             </div>
         </section>
 
@@ -343,7 +302,7 @@
                         beginAtZero: true,
                         title: { display: true, text: "Annual mean PM2.5 (µg/m³)" }
                     },
-                    y: { reverse: true, title: { display: true, text: "State · site number" } }
+                    y: { reverse: false, title: { display: true, text: "State · site number" } }
                 }
             }
         });
