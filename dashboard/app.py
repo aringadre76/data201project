@@ -2,7 +2,7 @@ import os
 
 import pymysql
 from flask import Flask, render_template
-
+from decimal import Decimal
 
 app = Flask(__name__)
 
@@ -249,7 +249,14 @@ def run_query(sql):
     try:
         with connection.cursor() as cursor:
             cursor.execute(sql)
-            return cursor.fetchall()
+            rows = cursor.fetchall()
+        return [
+    {
+        key: float(value) if isinstance(value, Decimal) else value
+        for key, value in row.items()
+    }
+    for row in rows
+]
     finally:
         connection.close()
 
