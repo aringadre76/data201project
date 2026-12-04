@@ -10,13 +10,7 @@
 
 ## 1. Abstract
 
-This project analyzes U.S. Environmental Protection Agency Air Quality System (EPA AQS) PM2.5 data using a normalized MySQL database and an interactive Flask dashboard. The dataset contains 2024 daily observations and annual monitor summaries from 2019 through 2024, connected to site and monitor metadata. The database includes 1,181 sites, 2,445 monitors, 740,924 daily observations, and 108,962 annual summary records.
-
-The project examines four related questions: how PM2.5 changed at stable monitors over time, how exceptional-event treatment affects results, how averages differ across states and site settings, and when and where unusually high daily readings occurred. The team used relational joins, aggregation, subqueries, common table expressions, views, and window functions. Data preparation included filtering for PM2.5 parameter code 88101, preserving source-defined grains, converting blank source values to SQL `NULL`, and validating duplicate and metadata-join conditions. Daily and annual facts were analyzed separately because they represent different source grains.
-
-The stable-monitor analysis followed 248 monitors that met the project’s 75% observation-coverage requirement in every year from 2019 through 2024. Their equal-monitor average peaked at 8.666 µg/m³ in 2023 before decreasing to 7.430 µg/m³ in 2024. For daily 2024 analysis, 59,782 valid 24-hour observations were used. Six months exceeded the annual average of 7.631 µg/m³, and July had the highest monthly average at 9.445 µg/m³. State 06 had the largest raw count of readings above the project’s extreme threshold.
-
-The dashboard presents eight SQL-driven visualizations. These findings describe measurements at EPA monitoring locations; they are not population-weighted exposure estimates and do not establish causation.
+This project analyzes U.S. Environmental Protection Agency Air Quality System (EPA AQS) PM2.5 data (parameter code 88101) using a normalized MySQL database and an interactive Flask dashboard. The dataset combines 2024 daily observations with annual monitor summaries from 2019 through 2024, linked to site and monitor metadata. The database contains 1,181 sites, 2,445 monitors, 740,924 daily observations, and 108,962 annual summary records. The team examined four topics: multi-year trends at stable monitors, exceptional-event sensitivity, geographic and site-setting differences, and daily extremes and seasonal patterns. SQL techniques include multi-table joins, aggregation, subqueries, CTEs, views, and window functions. For the daily analysis, 59,782 valid 24-hour observations were used; six months were above the 2024 annual average of 7.631 µg/m³, and July had the highest monthly average at 9.445 µg/m³. State code 06 had the largest count of readings above the project’s extreme threshold, with 1,339 readings across 241 days. The dashboard presents eight SQL-driven visualizations, two for each member. Monitor readings describe conditions at monitoring locations; they are not population-weighted exposure estimates and do not establish causation.
 
 ## 2. Introduction
 
@@ -26,15 +20,14 @@ PM2.5 is fine particulate matter with a diameter of 2.5 micrometers or smaller. 
 
 ### 2.2 Research Question
 
-Our project investigates multi-year PM2.5 trends, exceptional-event sensitivity, geographic and site-setting differences, and daily extremes and seasonal patterns using EPA monitoring data from 2019 through 2024.
+How do PM2.5 levels vary across time, location, site setting, and exceptional-event treatment in EPA AQS data? The project examines annual summaries from 2019–2024 and daily observations from 2024.
 
 ### 2.3 Project Goals
 
-- Analyze multi-year PM2.5 trends at stable monitoring locations.
-- Evaluate how exceptional-event treatment affects PM2.5 summaries.
-- Compare PM2.5 averages across states and site settings.
-- Identify daily extremes and seasonal patterns in 2024.
-- Present the results in an interactive SQL-driven dashboard.
+- Identify monthly and seasonal patterns in daily PM2.5 readings.
+- Identify locations with unusually high PM2.5 readings.
+- Compare groups of monitors, states, or sites using SQL-derived measures.
+- Present the results in a dashboard that is easy to interpret.
 
 
 ## 3. Dataset and Data Processing
@@ -90,7 +83,7 @@ Foreign key constraints maintain referential integrity between sites, monitors, 
 Daily observations and annual summaries are stored in separate tables because they have different time grains and summary definitions. They should not be joined using only `monitor_id` without additional date, year, standard, metric, and event filters.
 
 
-### 4.4 Normalization
+### 4.4: Normalization
 
 First Normal Form (1NF):
 Each column stores one value per row. Rows have a primary key, and semicolon-separated source fields that are outside this project's scope are not stored as multi-value lists in the relational tables.
@@ -195,62 +188,63 @@ Each query is summarized by its question, approach, result, insight, and visuali
 
 ### 6.4 Daily Extremes and Seasonal Patterns — Yanyu Zhu
 
+The SQL for all seven queries is available in [`Yanyu_PM25_Queries.sql`](../queries/yanyu_zhu/final_queries/Yanyu_PM25_Queries.sql). The queries analyze 2024 daily PM2.5 observations using the project’s stated filters.
+
 #### Basic Query 1 — Monthly Reading Coverage
 
 - **Question:** How many valid PM2.5 readings and monitors were recorded in each month of 2024?
-- **Approach:** Filter 2024 24-hour readings, join monitor data, and group by month.
-- **Result:** There were 59,782 valid readings. March had the most readings with 5,372, while February had the fewest with 4,575.
-- **Insight:** Monthly reading coverage and monitor counts were relatively stable throughout the year.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic1_monthly_reading_coverage.png)
+- **Approach:** Join daily observations to monitor data, filter for PM2.5 24-hour readings with non-null arithmetic means in 2024, and group by month.
+- **Result:** There were 59,782 valid readings. March had the most readings, with 5,372; February had the fewest, with 4,575.
+- **Insight:** Reading counts and monitor coverage varied by month.
+- **Result screenshot:** [`basic1_monthly_reading_coverage.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic1_monthly_reading_coverage.png)
 
 #### Basic Query 2 — Highest Daily PM2.5 Readings
 
-- **Question:** Which monitor-days had the highest daily PM2.5 readings?
-- **Approach:** Filter valid daily readings, join location information, and sort by PM2.5 in descending order.
-- **Result:** The highest reading was 237.300 on June 30, 2024, at monitor 50 in Fairbanks, Alaska.
-- **Insight:** The highest daily values were concentrated in a small number of monitor-days and locations.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic2_highest_daily_pm25.png)
+- **Question:** Which monitor-days had the highest daily PM2.5 readings in 2024?
+- **Approach:** Join daily observations to monitor and site data, apply the 2024 PM2.5 24-hour filters, and sort readings from highest to lowest.
+- **Result:** The highest reading was 237.300 µg/m³ on June 30, 2024, at monitor 50 in Fairbanks, Alaska.
+- **Insight:** The highest daily values occurred at particular monitor-days and locations.
+- **Result screenshot:** [`basic2_highest_daily_pm25.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/basic2_highest_daily_pm25.png)
 
-#### Advanced Query 1 — Daily Extremes by State
+#### Advanced Query 1 — Top States by Monthly Average
 
-- **Question:** Which states recorded the greatest number of unusually high daily PM2.5 readings?
-- **Approach:** Compare daily readings with the extreme threshold of 13.251 and aggregate the results by state.
-- **Result:** State 06 had the most extreme readings, with 1,339 readings across 241 days. Its maximum PM2.5 was 127.600.
-- **Insight:** Extreme readings were concentrated in a small number of states, although monitoring coverage differs by state.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced3_daily_extremes_by_state.png) and Dashboard View 06.
+- **Question:** Which states had the highest average daily PM2.5 in each month of 2024?
+- **Approach:** Use CTEs to calculate monthly state averages and rank states within each month, returning the top three.
+- **Result:** State 02 ranked first in January, with an average of 18.722 µg/m³, and in June, with 20.745 µg/m³. State 16 ranked first in July, with 15.503 µg/m³.
+- **Insight:** The state with the highest monthly average varied across the year.
+- **Result screenshot:** [`advanced6_top_states_by_month.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced6_top_states_by_month.png)
 
-#### Advanced Query 2 — Monthly Seasonal Pattern
+#### Advanced Query 2 — Extreme-reading Share by State
+
+- **Question:** Which states had the highest percentage of readings above the calculated extreme threshold?
+- **Approach:** Calculate a national threshold using the mean plus population standard deviation, then use conditional aggregation to find each state’s share of readings above it.
+- **Result:** State 06 had the highest extreme-reading share at 23.54%, followed by state 02 at 19.97% and state 16 at 19.88%.
+- **Insight:** Ranking states by the percentage of extreme readings can differ from ranking them by the raw number of extremes.
+- **Result screenshot:** [`advanced7_extreme_share_by_state.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced7_extreme_share_by_state.png)
+
+#### Advanced Query 3 — Daily Extremes by State
+
+- **Question:** Which states recorded the most unusually high daily PM2.5 readings in 2024?
+- **Approach:** Calculate the national extreme threshold as the mean plus population standard deviation, then count readings above that threshold by state.
+- **Result:** State 06 had the most extreme readings, with 1,339 readings across 241 days. Its maximum PM2.5 reading was 127.600 µg/m³.
+- **Insight:** State 06 had the highest raw count of readings above the threshold. Raw counts can be affected by differences in monitoring coverage.
+- **Result screenshot:** [`advanced3_daily_extremes_by_state.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced3_daily_extremes_by_state.png). This query also informs Dashboard View 06.
+
+#### Advanced Query 4 — Monthly Seasonal Pattern
 
 - **Question:** Which months had average daily PM2.5 above the 2024 annual average?
-- **Approach:** Calculate the annual average in a subquery, group readings by month, and compare monthly averages using `CASE`.
-- **Result:** The annual average was 7.631. January, June, July, August, October, and December were above average. July was highest at 9.445.
-- **Insight:** PM2.5 levels varied across months, showing a clear seasonal pattern.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced4_monthly_seasonal_pattern.png) and Dashboard View 05.
+- **Approach:** Calculate the 2024 annual average in a subquery, group valid daily readings by month, and compare each monthly average with the annual average using `CASE`.
+- **Result:** The annual average was 7.631 µg/m³. January, June, July, August, October, and December were above it. July had the highest monthly average, at 9.445 µg/m³.
+- **Insight:** Monthly average PM2.5 varied across 2024, with six months above the annual average.
+- **Result screenshot:** [`advanced4_monthly_seasonal_pattern.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced4_monthly_seasonal_pattern.png). This query also informs Dashboard View 05.
 
-#### Advanced Query 3 — Monitor-specific Daily Outliers
+#### Advanced Query 5 — Monitor-specific Daily Outliers
 
-- **Question:** Which monitor-days were most unusual compared with each monitor's typical readings?
-- **Approach:** Calculate each monitor's average and standard deviation, then rank daily observations using an outlier score.
-- **Result:** The highest outlier was 76.900 in Albuquerque at monitor 1423, with a score of approximately 15.11. The next highest was 237.300 in Fairbanks, with a score of approximately 14.92.
-- **Insight:** Standardized scores identify unusually high readings relative to each monitor's normal behavior.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced5_monitor_daily_outliers.png)
-
-#### Advanced Query 4 — Top States by Monthly Average
-
-- **Question:** Which states had the highest average daily PM2.5 in each month?
-- **Approach:** Calculate monthly state averages, rank states within each month using `ROW_NUMBER()`, and return the top three states.
-- **Result:** State 02 ranked first in January with an average of 18.722 and in June with 20.745. State 16 ranked first in July with 15.503.
-- **Insight:** The state with the highest monthly average changed across the year.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced6_top_states_by_month.png)
-
-#### Advanced Query 5 — Extreme-reading Share by State
-
-- **Question:** Which states had the highest percentage of readings above the extreme threshold?
-- **Approach:** Use conditional aggregation to compare extreme readings with each state's total readings.
-- **Result:** State 06 had the highest extreme-reading share at 23.54%, followed by state 02 at 19.97% and state 16 at 19.88%.
-- **Insight:** Percentages provide a relative comparison that is different from ranking states by raw extreme-reading counts.
-- **Visualization:** [Result screenshot](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced7_extreme_share_by_state.png)
-
+- **Question:** Which monitor-days were unusually high compared with each monitor’s own 2024 average?
+- **Approach:** Use a derived table to calculate each monitor’s 2024 average and population standard deviation, then identify readings more than two standard deviations above that monitor’s average.
+- **Result:** The highest standardized outlier was 76.900 µg/m³ in Albuquerque at monitor 1423, with a score of approximately 15.11. The next highest was 237.300 µg/m³ in Fairbanks, with a score of approximately 14.92.
+- **Insight:** Comparing readings with each monitor’s own distribution identifies unusual values relative to that monitor’s typical readings.
+- **Result screenshot:** [`advanced5_monitor_daily_outliers.png`](../queries/yanyu_zhu/final_queries/yanyu_query_results/advanced5_monitor_daily_outliers.png)
 
 
 ## 7. Interactive Dashboard
@@ -334,27 +328,15 @@ Possible extensions include adding multiple years, using population-weighted mea
 
 ### 9.2 AI Use Acknowledgement
 
-The team used AI tools for brainstorming, SQL explanation, debugging support, and editing assistance. The team reviewed, tested, and interpreted the final SQL code and results.
+The team used AI tools for brainstorming, clarifying SQL concepts, troubleshooting code, and editing documentation. Team members reviewed AI-generated suggestions and verified the final queries and reported results using the project files and query outputs.
 
 ## 10. Appendix
 
-[Include:
+The following project materials are available in the repository:
 
-- Full SQL files
-- Query result screenshots
-- Database schema and ER/EER diagram
-- Data-loading commands
-- Validation results
-- Dashboard code or selected code snippets
-- GitHub contribution evidence
-- Additional charts and tables]
-
-The following supporting materials are available in the project repository:
-
-- **Appendix A. SQL query files:** `queries/arin_gadre/`, `queries/audrey_wu/`, `queries/bao_nguyen/`, and `queries/yanyu_zhu/final_queries/`
-- **Appendix B. Database schema and ERD:** `database/aqs_pm25_schema.sql` and `database/AQS_PM25_ERD.md`
-- **Appendix C. Data preparation and validation:** `scripts/prepare_aqs.py`, `database/validate_aqs.sql`, and `data/normalized/generated/validation_report.json`
-- **Appendix D. Query result evidence:** saved query result screenshots and CSV files in the relevant member folders
-- **Appendix E. Dashboard source files:** `dashboard/app.py`, `dashboard/templates/dashboard.html`, `dashboard/static/style.css`, and `dashboard/README.md`
-- **Appendix F. Index and query-plan evidence:** include the final index definitions and actual `EXPLAIN` or `EXPLAIN ANALYZE` output when available
-- **Appendix G. Team contribution evidence:** GitHub commit history or project-board screenshots
+- **Appendix A. SQL queries:** Query files are organized by member in `queries/arin_gadre/`, `queries/audrey_wu/`, `queries/bao_nguyen/`, and `queries/yanyu_zhu/`.
+- **Appendix B. Database schema and ER diagram:** `database/aqs_pm25_schema.sql`, `database/AQS_PM25_ERD.md`, and `database/mermaid-ER-diagram.png`.
+- **Appendix C. Data preparation and validation:** `scripts/prepare_aqs.py`, `database/validate_aqs.sql`, and the generated validation report at `data/normalized/generated/validation_report.json`.
+- **Appendix D. Query result evidence:** Query result screenshots and CSV files are stored in the relevant member query folders. Arin’s SQLite fallback results are identified separately from MySQL results.
+- **Appendix E. Dashboard source and screenshots:** Dashboard code is in `dashboard/app.py`, `dashboard/templates/dashboard.html`, and `dashboard/static/style.css`. Screenshots of the eight views are in `dashboard/dashboard_screenshots/`.
+- **Appendix F. Team contribution history:** GitHub commit history is available at https://github.com/aringadre76/data201project/commits/main/.
